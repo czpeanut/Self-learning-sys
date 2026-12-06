@@ -195,6 +195,8 @@ export type FocusBlock = {
   start: number
   end: number
   subject: string           // 讀哪一科（可為「其他」）
+  /** 讀什麼（章節或自己填，例：講義 3-2） */
+  topic?: string
   kind: 'focus' | 'break'
   plannedMin: number
   /** 計時中切到別的分頁／App 的次數 */

@@ -185,6 +185,7 @@ import type { Attempt } from '../lib/types'
 }
 
 // ── 學習行為剖析：模擬不同類型的學生，檢查辨識結果 ──
+import { PERSONAS, personaOf } from '../lib/persona'
 import { buildLearningProfile, type AnswerEvent as PEvent, type ProfileInput } from '../lib/learning-profile'
 {
   let seed = 7
@@ -240,7 +241,15 @@ import { buildLearningProfile, type AnswerEvent as PEvent, type ProfileInput } f
   const few = buildLearningProfile(make({ n: 8, time: () => 20000, correct: () => false }))
   assert.equal(few.enough, false)
   assert.ok(few.indicators.filter(i => i.id === 'tempo' || i.id === 'rapid').every(i => i.level === 'na'))
-  console.log('✓ 學習行為剖析：衝動型、觀念缺口、投入不足、高估自己、流暢、集中衝刺、資料不足')
+  // 學習類型（人格外皮）：名稱抽象好聽、不出現強／弱字眼
+  assert.equal(personaOf(impulsive).name, '衝鋒者')
+  assert.equal(personaOf(gap).name, '築基者')
+  assert.equal(personaOf(fluent).name, '疾風者')
+  assert.equal(personaOf(few).id, 'traveler', '資料不足＝旅行者')
+  assert.equal(personaOf(fluent).code.length, 4)
+  assert.ok(personaOf(fluent).code.startsWith('快準'), personaOf(fluent).code)
+  for (const pr of Object.values(PERSONAS)) assert.ok(!/弱|差|笨|慢|不足|粗心/.test(pr.name + pr.tagline), `類型用語：${pr.name}`)
+  console.log('✓ 學習行為剖析：衝動型、觀念缺口、投入不足、高估自己、流暢、集中衝刺、資料不足；學習類型')
 }
 
 // ── 弱項特訓：選題型、原題重做、連續答對達標、原地打轉停止 ──
@@ -333,6 +342,26 @@ import { buildDayResult } from '../lib/day-result'
   const empty = buildDayResult({ date: '2026-10-10', sessions: [s], mastery, wrongBook: book, dailyGoal: 10, streak: 0, activity: [], now })
   assert.equal(empty.empty, true)
   console.log('✓ 弱項特訓：排序、原題重做、降難度、連續答對達標、原地打轉停止；今日成果報告：統計、比較、亮點、明日建議')
+}
+
+// ── 排行榜：近 7 天、遮罩名字、同分同名次、連續天數 ──
+import { buildRanking, maskName, windowDates } from '../lib/leaderboard'
+{
+  assert.deepEqual([maskName('王小明'), maskName('林安'), maskName('歐陽小小明'), maskName('')], ['王○明', '林○', '歐○○明', '同學'])
+  assert.deepEqual(windowDates('2026-03-02', 3), ['2026-03-02', '2026-03-01', '2026-02-28'])
+  const fb = (date: string, min: number) => ({ date, blocks: [{ start: 0, end: min * 60000, subject: '數學', kind: 'focus' as const, plannedMin: min, distractions: 0, completed: true }] })
+  const list = [
+    { id: 'a', name: '王小明', activity: [{ date: '2026-03-10', answered: 30, correct: 20, minutes: 30 }, { date: '2026-03-01', answered: 999, correct: 0, minutes: 0 }], days: [fb('2026-03-09', 50)] },
+    { id: 'b', name: '陳大文', activity: [{ date: '2026-03-10', answered: 30, correct: 30, minutes: 20 }, { date: '2026-03-09', answered: 5, correct: 5, minutes: 5 }, { date: '2026-03-08', answered: 5, correct: 5, minutes: 5 }], days: [] },
+    { id: 'c', name: '李四', activity: [], days: [] },
+  ]
+  const byQ = buildRanking(list, 'c', '2026-03-10', 'answered')
+  assert.deepEqual(byQ.map(r => [r.name, r.rank, r.answered]), [['陳○文', 1, 40], ['王○明', 2, 30], ['李四', 3, 0]], '7 天外不算；沒成績的只留自己')
+  const byF = buildRanking(list, 'a', '2026-03-10', 'focus')
+  assert.deepEqual(byF.map(r => [r.name, r.focus]), [['王小明', 50]])
+  const byS = buildRanking(list, null, '2026-03-10', 'streak')
+  assert.deepEqual(byS.map(r => [r.id, r.streak, r.rank]), [['b', 3, 1], ['a', 2, 2]], '練習或專注都算一天')
+  console.log('✓ 排行榜：近 7 天、名字遮罩、同分、連續天數')
 }
 
 // ── 雲端同步：拆列、組回、三方合併 ──

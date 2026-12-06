@@ -45,7 +45,7 @@ function ReportView() {
   }, [session, report])
 
   if (session === undefined) return null
-  if (!session || !report) return <Empty>找不到這份報告。<Link href="/progress" className="text-brand-600 underline">看全部紀錄</Link></Empty>
+  if (!session || !report) return <Empty>找不到這份報告。<Link href="/progress/history" className="text-brand-600 underline">看全部紀錄</Link></Empty>
 
   const t = report.totals
   const wrongList = session.rounds.flatMap(r => r.questions.map((q, i) => ({ q, a: r.answers[i], round: r.index }))).filter(x => x.a && !x.a.correct)

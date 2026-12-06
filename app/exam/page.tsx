@@ -4,6 +4,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import ProgressTabs from '@/components/ProgressTabs'
 import { useRouter } from 'next/navigation'
 import { AnswerTrail } from '@/components/Charts'
 import { Empty, ProgressBar } from '@/components/ui'
@@ -92,10 +93,7 @@ export default function ExamPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-bold">段考衝刺</h1>
-        <p className="mt-1 text-sm text-ink-soft">選範圍，看還缺哪些題型</p>
-      </div>
+      <ProgressTabs />
 
       <TargetPicker target={target} scope={scope} inferredLabel={inferred.label} inferredReason={inferred.reason} isInferred={isInferred} onChange={update} />
 

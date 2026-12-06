@@ -270,26 +270,26 @@ export function buildLearningProfile(input: ProfileInput): LearningProfile {
   const P: Pattern[] = []
   const q = tempo.quadrant
   if (q === 'impulsive' || (slipShare >= 0.4 && (pesRatio ?? 1) < 1.05))
-    P.push({ id: 'impulsive', name: '衝動型作答', tone: 'concern', strength: q === 'impulsive' ? 0.9 : 0.6,
+    P.push({ id: 'impulsive', name: '搶快出手', tone: 'concern', strength: q === 'impulsive' ? 0.9 : 0.6,
       desc: '作答很快，會的題目也常錯：多半是沒看清楚就作答。' })
   if (q === 'struggling' || sysShare >= 0.4 || struggling.length)
-    P.push({ id: 'gap', name: '觀念缺口型', tone: 'concern', strength: q === 'struggling' || sysShare >= 0.4 ? 0.9 : 0.7,
+    P.push({ id: 'gap', name: '地基補強中', tone: 'concern', strength: q === 'struggling' || sysShare >= 0.4 ? 0.9 : 0.7,
       desc: '錯題集中在少數題型，花時間仍答錯：要先把觀念弄懂。' })
   if (lv('rapid') === 'concern')
-    P.push({ id: 'disengaged', name: '投入不足', tone: 'concern', strength: 0.85,
+    P.push({ id: 'disengaged', name: '能量待充', tone: 'concern', strength: 0.85,
       desc: '不少題目只看幾秒就作答，正確率接近亂猜。' })
   if (lv('calibration') === 'concern')
-    P.push({ id: 'overconfident', name: '高估自己', tone: 'watch', strength: 0.7,
+    P.push({ id: 'overconfident', name: '信心滿滿', tone: 'watch', strength: 0.7,
       desc: '有把握的題目也常錯：有些觀念以為自己懂。' })
   if (q === 'reflective')
-    P.push({ id: 'reflective', name: '穩健但偏慢', tone: 'watch', strength: 0.6,
+    P.push({ id: 'reflective', name: '穩紮穩打', tone: 'watch', strength: 0.6,
       desc: '正確率不錯，但作答偏慢。' })
   if (lv('streak') === 'concern')
-    P.push({ id: 'tilt', name: '容易受挫連錯', tone: 'watch', strength: 0.6, desc: '錯一題後容易接著錯。' })
+    P.push({ id: 'tilt', name: '需要喘口氣', tone: 'watch', strength: 0.6, desc: '錯一題後容易接著錯。' })
   if (lv('fatigue') === 'concern')
-    P.push({ id: 'fatigue', name: '後段失速', tone: 'watch', strength: 0.55, desc: '練太久，後半段正確率下滑。' })
+    P.push({ id: 'fatigue', name: '短跑型', tone: 'watch', strength: 0.55, desc: '練太久，後半段正確率下滑。' })
   if (massed)
-    P.push({ id: 'cramming', name: '集中衝刺型', tone: 'watch', strength: 0.5, desc: '練習集中在少數幾天。' })
+    P.push({ id: 'cramming', name: '考前爆發', tone: 'watch', strength: 0.5, desc: '練習集中在少數幾天。' })
   if (q === 'fluent' && !P.some(p => p.tone === 'concern'))
     P.push({ id: 'fluent', name: '流暢熟練', tone: 'good', strength: 0.8, desc: '又快又準。' })
   if (!P.length && q)

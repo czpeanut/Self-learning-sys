@@ -149,3 +149,21 @@ main { animation: pageIn 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
   .card { box-shadow: none; break-inside: avoid; }
   .frame { box-shadow: none; }
 }
+
+/* ── K書讀書室（components/StudyRoom.tsx） ── */
+@keyframes srBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1.2px) rotate(-1.5deg); } }
+@keyframes srSway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes srPage { 0%, 70%, 100% { transform: scaleX(1); } 80% { transform: scaleX(-1); } 90% { transform: scaleX(1); } }
+@keyframes srGlow { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@keyframes srSteam { 0% { opacity: 0; transform: translateY(2px); } 50% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-3px); } }
+@keyframes srTwinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+@keyframes srMe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.sr-bob, .sr-sway { transform-box: fill-box; transform-origin: 50% 100%; }
+.sr-bob { animation: srBob 3.2s ease-in-out infinite; }
+.sr-sway { animation: srSway 4s ease-in-out infinite; }
+.sr-page { transform-box: fill-box; transform-origin: 0 50%; animation: srPage 6s ease-in-out infinite; }
+.sr-glow { animation: srGlow 4s ease-in-out infinite; }
+.sr-steam { animation: srSteam 2.4s ease-out infinite; }
+.sr-twinkle { animation: srTwinkle 3s ease-in-out infinite; }
+.sr-me { transform-box: fill-box; animation: srMe 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sr-bob, .sr-sway, .sr-page, .sr-glow, .sr-steam, .sr-twinkle, .sr-me { animation: none; } }

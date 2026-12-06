@@ -34,6 +34,9 @@ const PATHS = {
   flame: <path d="M12 2c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z" />,
   more: <><rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><rect x="14" y="14" width="6" height="6" rx="1.5" /></>,
   play: <path d="M8 5v14l11-7z" fill="currentColor" />,
+  trophy: <><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H3v1a4 4 0 0 0 4 4M17 6h4v1a4 4 0 0 1-4 4M12 14v4M8 21h8M9 18h6" /></>,
+  persona: <><path d="M12 2l8.5 5v10L12 22l-8.5-5V7z" /><circle cx="12" cy="10" r="2.6" /><path d="M7.5 17a4.5 4.5 0 0 1 9 0" /></>,
+  guide: <><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></>,
 } as const
 export type IconName = keyof typeof PATHS
 

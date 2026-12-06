@@ -177,8 +177,8 @@ export function updateStudyDay(patch: (d: StudyDay) => StudyDay, date = today())
   saveStudyDay(next)
   return next
 }
-export function startBlock(subject: string, kind: FocusBlock['kind'], plannedMin: number) {
-  return updateStudyDay(d => ({ ...d, active: { start: Date.now(), subject, kind, plannedMin, distractions: 0 } }))
+export function startBlock(subject: string, kind: FocusBlock['kind'], plannedMin: number, topic?: string) {
+  return updateStudyDay(d => ({ ...d, active: { start: Date.now(), subject, kind, plannedMin, distractions: 0, ...(topic ? { topic } : {}) } }))
 }
 /** 結束目前計時；completed = 是否撐完預定時間 */
 export function endBlock() {

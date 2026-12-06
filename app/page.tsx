@@ -1,21 +1,25 @@
 'use client'
 
 // 學生主控台（霓虹方塊版）：
-//   主色區塊（問候、連續天數、到館狀態）→ 今日目標刻度環 → 8 個功能入口 → 練習狀況（各科各題型）＋最近的報告
-//   右欄（手機排在後面）：段考倒數橫幅、待做的程度檢測、今日任務（簽到、續練、到期錯題、段考、特訓、每日目標；第一項加漸層外框）
+//   主色區塊（問候、連續天數、到館狀態）→ 今日目標刻度環 → 8 個功能入口 → 學習進度（段考準備度＋題型熟練＋學習類型，點進 /progress）
+//   右欄（手機排在後面）：待做的程度檢測、專屬教材、今日任務（第一項加漸層外框）；安裝 App 放在最後
+//   第一次進站播放導覽（components/Tour.tsx，目標用 data-tour 標記）
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import InstallApp from '@/components/InstallApp'
 import PendingTests from '@/components/PendingTests'
-import PracticeStatus from '@/components/PracticeStatus'
+import Tour, { replayTour } from '@/components/Tour'
 import WorkbookCard from '@/components/WorkbookCard'
-import { fmtDate, fmtPct } from '@/components/ui'
+import { fmtDate } from '@/components/ui'
 import { Entry, Gauge, HeroDecor, HexBadge, Icon, type IconName, Tile, type TileColor } from '@/components/brand'
 import { CLOUD } from '@/lib/auth-shared'
 import { createReviewSession } from '@/lib/session-client'
-import { dueReviews, getMasteryMap, getProfile, getStudyDay, listSessions, streakDays, todayLog } from '@/lib/storage'
+import { getActivity, dueReviews, getMasteryMap, getProfile, getStudyDay, listSessions, streakDays, todayLog } from '@/lib/storage'
+import { personaOf, type PersonaResult } from '@/lib/persona'
+import { collectProfile } from '@/lib/profile-data'
+import { windowDates } from '@/lib/leaderboard'
 import type { KPMastery, Session, StudyDay } from '@/lib/types'
 import { kpKey, sessionLabel } from '@/lib/types'
 import { useAIStatus } from '@/lib/use-ai-status'
@@ -27,8 +31,9 @@ type HomeData = {
   due: number
   active: Session | null
   studyDay: StudyDay | null
-  recent: Session[]
   mastery: KPMastery[]
+  week: number
+  persona: PersonaResult
 }
 
 /** ISO 週次（情境列：2026 W43） */
@@ -53,8 +58,9 @@ export default function Home() {
       name: p.name, goal: p.dailyGoal, streak: streakDays(), today: todayLog(), due: dueReviews().length,
       active: sessions.find(s => s.status === 'active') ?? null,
       studyDay: getStudyDay(),
-      recent: sessions.filter(s => s.status === 'finished').slice(0, 6),
       mastery: Object.values(getMasteryMap()).filter(m => m.attempts > 0),
+      week: (() => { const w = new Set(windowDates(todayLog().date)); return getActivity().filter(l => w.has(l.date)).reduce((t, l) => t + l.answered, 0) })(),
+      persona: personaOf(collectProfile()),
     })
   }, [])
 
@@ -90,7 +96,7 @@ export default function Home() {
       {/* 手機：目標 → 入口 → 段考與任務 → 知識點；桌機：左欄目標／入口／知識點，右欄段考與任務 */}
       <div className="relative grid gap-5 lg:grid-cols-[1.4fr_1fr] lg:grid-rows-[auto_auto_1fr]">
           {/* ── 今日目標：放射刻度環＋數字 ── */}
-          <div className="card relative flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3 overflow-hidden p-4 shadow-lift sm:p-5 lg:col-start-1">
+          <div data-tour="goal" className="card relative flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3 overflow-hidden p-4 shadow-lift sm:p-5 lg:col-start-1">
             <div aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rotate-45" style={{ background: 'linear-gradient(135deg, rgba(95,227,161,0.22), transparent)' }} />
             <Gauge value={d.today.answered} total={d.goal} size={92}>
               <div className="font-head text-2xl font-bold leading-none tabular-nums">{d.today.answered}</div>
@@ -105,14 +111,14 @@ export default function Home() {
               </div>
               <div className="sr-only">今日進度 {goalPct}%</div>
             </div>
-            <Link href={d.active ? `/practice/session?id=${d.active.id}` : '/practice/new'} className="btn-primary relative w-full sm:w-auto">
+            <Link data-tour="start" href={d.active ? `/practice/session?id=${d.active.id}` : '/practice/new'} className="btn-primary relative w-full sm:w-auto">
               {d.active ? '繼續練習 →' : '開始自習 →'}
             </Link>
           </div>
 
           {/* ── 功能入口 ── */}
           <div className="min-w-0 space-y-4 lg:col-start-1">
-            <div className="grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-8">
+            <div data-tour="entries" className="grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-8">
               {ENTRIES.map(e => <Entry key={e.href} {...e} />)}
             </div>
             {ai && !ai.ai && (
@@ -120,81 +126,78 @@ export default function Home() {
             )}
           </div>
 
-          {/* ── 右欄：段考倒數＋今日任務 ── */}
+          {/* ── 學習進度：段考＋題型＋學習類型合成一張 ── */}
+          <ProgressCard exam={exam} d={d} />
+
+          {/* ── 右欄：程度檢測、專屬教材、今日任務 ── */}
           <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-span-3 lg:row-start-1">
-            <ExamBanner exam={exam} />
             <PendingTests />
             <WorkbookCard />
-            <InstallApp variant="card" />
             <Tasks d={d} exam={exam} weak={weakAll} onReview={startReview} />
           </div>
 
-          {/* ── 練習狀況：各科各題型 ── */}
-          <div className="card min-w-0 self-start overflow-hidden lg:col-start-1">
-            <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-4">
-              <div className="sect !mb-0">
-                <div className="kicker">Progress</div>
-                <h2>練習狀況</h2>
-              </div>
-            </div>
-            <PracticeStatus />
-
-            <div className="sect flex items-baseline justify-between px-4 pt-5">
-              <h2 className="!text-lg">最近的學習報告</h2>
-              <Link href="/progress" className="text-sm font-medium text-brand-600 hover:underline">全部 →</Link>
-            </div>
-            {d.recent.length === 0 ? <p className="px-4 pb-4 text-sm text-ink-muted">還沒有完成的練習</p> : (
-              <div className="stagger">
-                {d.recent.map(s => {
-                  const answers = s.rounds.flatMap(r => r.answers)
-                  const c = answers.filter(a => a.correct).length
-                  return (
-                    <Link key={s.id} href={`/report?id=${s.id}`} className="rowlink text-sm">
-                      <span className="chip min-w-[64px] justify-center bg-paper">{sessionLabel(s)}</span>
-                      <span className="min-w-0 flex-1 truncate text-ink-soft">{s.rounds.length} 波 · {s.scope.length} 個{s.exam || s.mode === 'drill' ? '題型' : '知識點'}</span>
-                      <span className="mono hidden text-ink-muted sm:inline">{fmtDate(s.createdAt)}</span>
-                      <span className="font-head text-[13px] font-semibold tabular-nums">{c}/{answers.length} · {fmtPct(c / Math.max(1, answers.length))}</span>
-                    </Link>
-                  )
-                })}
-              </div>
-            )}
-          </div>
       </div>
+
+      {/* 安裝 App 放在最後 */}
+      <div className="relative mt-5 space-y-2">
+        <InstallApp variant="card" />
+        <button onClick={replayTour} className="flex items-center gap-1 text-xs text-ink-muted hover:text-ink"><Icon name="guide" size={14} />重看導覽</button>
+      </div>
+      <Tour />
     </div>
   )
 }
 
 const ENTRIES: { href: string; color: TileColor; icon: IconName; label: string }[] = [
   { href: '/practice/new', color: 'blue', icon: 'book', label: '開始自習' },
-  { href: '/exam', color: 'orange', icon: 'target', label: '段考衝刺' },
+  { href: '/progress', color: 'lime', icon: 'trend', label: '學習進度' },
   { href: '/wrong-book', color: 'pink', icon: 'wrong', label: '錯題本' },
   { href: '/drill', color: 'violet', icon: 'bolt', label: '弱項特訓' },
-  CLOUD ? { href: '/tests', color: 'green', icon: 'check', label: '程度檢測' } : { href: '/progress', color: 'green', icon: 'trend', label: '學習歷程' },
-  { href: '/today', color: 'yellow', icon: 'chart', label: '今日成果' },
-  { href: '/study', color: 'sky', icon: 'timer', label: 'K書模式' },
-  { href: '/habits', color: 'slate', icon: 'pulse', label: '學習習慣' },
+  { href: '/study', color: 'sky', icon: 'timer', label: 'K書讀書室' },
+  { href: '/rank', color: 'yellow', icon: 'trophy', label: '排行榜' },
+  { href: '/habits', color: 'orange', icon: 'persona', label: '學習類型' },
+  CLOUD ? { href: '/tests', color: 'green', icon: 'check', label: '程度檢測' } : { href: '/parent', color: 'green', icon: 'family', label: '家長日報' },
 ]
 
-/** 段考倒數橫幅：橘粉漸層＋斜紋＋六角徽章 */
-function ExamBanner({ exam }: { exam: ExamSummary | null }) {
+/** 學習進度：上半段考倒數（橘粉漸層＋六角徽章），下半三格：本週題數、熟練知識點、學習類型；整張點進 /progress */
+function ProgressCard({ exam, d }: { exam: ExamSummary | null; d: HomeData }) {
   const pct = exam ? Math.round(exam.r.readiness * 100) : 0
+  const good = d.mastery.filter(m => m.score >= 80).length
   return (
-    <Link href="/exam" className="cut-lg relative flex items-center gap-4 overflow-hidden px-4 py-3.5 text-white transition active:scale-[.99]"
-      style={{ background: 'var(--exam-grad)' }}>
-      <div aria-hidden className="absolute inset-y-0 -right-2 w-32" style={{ background: 'repeating-linear-gradient(120deg, rgba(255,255,255,0.14) 0 8px, transparent 8px 18px)' }} />
-      <HexBadge value={exam ? exam.r.daysLeft : '?'} sub="DAYS" />
-      <div className="relative min-w-0 flex-1 space-y-1.5">
-        {exam ? <>
-          <div className="text-[15px] font-bold">{exam.label} · 準備度 <span className="font-head">{pct}%</span></div>
-          <div className="h-2 bg-white/30 leaf-sm"><div className="sweep h-2 leaf-sm" style={{ width: `${pct}%`, background: 'linear-gradient(90deg, #fff3a6, #ffe066)' }} /></div>
-          <div className="truncate text-xs opacity-95">{exam.r.gaps.length ? `最該先補：${exam.r.gaps.slice(0, 2).map(g => g.name).join('、')}` : '範圍內題型都熟練了'}</div>
-        </> : <>
-          <div className="text-[15px] font-bold">設定段考範圍</div>
-          <div className="text-xs opacity-95">看還缺哪些題型</div>
-        </>}
+    <Link href="/progress" data-tour="progress" className="card block min-w-0 self-start overflow-hidden transition hover:shadow-lift lg:col-start-1">
+      <div className="relative flex items-center gap-4 overflow-hidden px-4 py-3.5 text-white" style={{ background: 'var(--exam-grad)' }}>
+        <div aria-hidden className="absolute inset-y-0 -right-2 w-32" style={{ background: 'repeating-linear-gradient(120deg, rgba(255,255,255,0.14) 0 8px, transparent 8px 18px)' }} />
+        <HexBadge value={exam ? exam.r.daysLeft : '?'} sub="DAYS" />
+        <div className="relative min-w-0 flex-1 space-y-1.5">
+          {exam ? <>
+            <div className="text-[15px] font-bold">{exam.label} · 準備度 <span className="font-head">{pct}%</span></div>
+            <div className="h-2 bg-white/30"><div className="sweep h-2" style={{ width: `${pct}%`, background: 'linear-gradient(90deg, #fff3a6, #ffe066)' }} /></div>
+            <div className="truncate text-xs opacity-95">{exam.r.gaps.length ? `先補：${exam.r.gaps.slice(0, 2).map(g => g.name).join('、')}` : '範圍內題型都熟練了'}</div>
+          </> : <>
+            <div className="text-[15px] font-bold">設定段考範圍</div>
+            <div className="text-xs opacity-95">看還缺哪些題型</div>
+          </>}
+        </div>
       </div>
+      <div className="grid grid-cols-3 divide-x divide-line">
+        <Stat label="本週題數" value={d.week} />
+        <Stat label="熟練知識點" value={good} sub={d.mastery.length ? `/${d.mastery.length}` : undefined} />
+        <div className="flex items-center gap-2 px-3 py-3">
+          <span className={`t-${d.persona.color} flex h-8 w-8 shrink-0 items-center justify-center font-head text-sm font-black text-white`} style={{ background: 'var(--tile)', clipPath: 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)' }}>{d.persona.emblem}</span>
+          <span className="min-w-0"><span className="block truncate text-sm font-bold">{d.persona.name}</span><span className="block text-[11px] text-ink-muted">學習類型</span></span>
+        </div>
+      </div>
+      <div className="flex items-center justify-between border-t border-line px-4 py-2 text-sm font-medium text-brand-600">看學習進度<span>→</span></div>
     </Link>
+  )
+}
+
+function Stat({ label, value, sub }: { label: string; value: number; sub?: string }) {
+  return (
+    <div className="px-3 py-3">
+      <div className="font-head text-xl font-bold leading-none tabular-nums">{value}<span className="text-xs font-normal text-ink-muted">{sub}</span></div>
+      <div className="mt-1 text-[11px] text-ink-muted">{label}</div>
+    </div>
   )
 }
 
@@ -222,7 +225,7 @@ function Tasks({ d, exam, weak, onReview }: { d: HomeData; exam: ExamSummary | n
   }
 
   return (
-    <section>
+    <section data-tour="tasks">
       <div className="mb-2 flex items-baseline justify-between">
         <h2 className="text-[18px] font-black">今日任務</h2>
         <span className="text-xs text-ink-muted">{tasks.length ? `${tasks.length} 件` : '都完成了 🎉'}</span>

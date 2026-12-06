@@ -6,7 +6,11 @@
 - 技術棧：Next.js 14 App Router + TypeScript + Tailwind（與 student-app 一致）
 - 視覺「霓虹方塊」（設計稿 G 淺色版）：市售學習 App 的版面與漸層（主色漸層區塊 `.hero-band`＋`HeroDecor`、彩色漸層功能入口 `.tile t-<顏色>`、白色卡片、浮起的手機底部導航＋菱形「開始自習」主鈕），加上計分板的稜角——**一律方框、不用圓角**（Tailwind 圓角類別都是 0，只留 rounded-full 給圓點），實心色塊右上角斜切 `.cut`／`.cut-sm`／`.cut-lg`（有邊框的方框不要切，會斷線），`.card`／`.stat` 右上角有漸層三角角標（`.leaf*` 是舊名，現在也是直角）。品牌漸層 `--brand-grad`（黃綠→薄荷→天藍），白底上的文字用 `brand-500`／`.grad-text`。平板／桌機是左側直欄（`--rail` 92px），手機是頂部身分列＋底部導航，由 `components/Shell.tsx` 決定（作答中、後台不顯示）。共用元件在 `components/brand.tsx`（`BrandMark`、`Icon`、`Tile`、`Entry`、`Gauge` 放射刻度環、`HexBadge`）。`.t-*` 顏色類別放在 `@layer` 外，因為類別名稱是程式組出來的；樣式集中在 `app/globals.css`，不要從 student-app 複製 `industry.css`
 - 介面文字要短：標題＋必要數字即可，不要加解釋性長句（例：「這題是段考原題，沒有附詳解…」「答案經 AI 交叉驗證」這類都不要）
-- **首頁練習狀況**（`components/PracticeStatus.tsx`，做法同 Prac-sys 練習進度）：有題庫的科目（`BANK_SUBJECTS`）依冊列出題庫**所有**單元與題型（含沒練過的），量化成已熟練／還沒練幾個，點題型或單元直接開練；沒有題庫的科目改用 taxonomy 知識點（AI 出題）。熟練規則與段考準備度共用 `lib/readiness.ts`
+- **學習進度**（`/progress`）：題型進度 `/progress`、段考 `/exam`、今日 `/today`、歷程 `/progress/history`、學習類型 `/habits` 合成一區，共用 `components/ProgressTabs.tsx` 分頁；首頁只放一張學習進度卡（段考準備度＋本週題數＋熟練知識點＋學習類型）。不要再在導覽或首頁把這幾項拆開
+- **首頁**：初次進站導覽 `components/Tour.tsx`（目標用 `data-tour` 標記，每個帳號看一次，首頁底部與「更多」可重看）；安裝 App 一律放最後（首頁最底、手機身分列與直欄都在帳號之後）
+- **排行榜**（`/rank`）：`lib/leaderboard.ts`（純函式：近 7 天題數／專注分鐘／連續天數、名字遮罩王○明）、`/api/leaderboard`（讀全館 `student_store` 的 activity、studydays 列）；裝置帳號模式只有自己
+- **K書讀書室**（`/study`）：番茄鐘可選章節或自己填內容（`FocusBlock.topic`）；計時中每 30 秒回報 `/api/presence`（`study_presence` 表，2 分鐘沒更新算離開），`components/StudyRoom.tsx` 動畫依線上人數坐滿座位
+- **練習狀況**（`components/PracticeStatus.tsx`，做法同 Prac-sys 練習進度）：有題庫的科目（`BANK_SUBJECTS`）依冊列出題庫**所有**單元與題型（含沒練過的），量化成已熟練／還沒練幾個，點題型或單元直接開練；沒有題庫的科目改用 taxonomy 知識點（AI 出題）。熟練規則與段考準備度共用 `lib/readiness.ts`
 - `lib/taxonomy.ts` 是 **czpeanut/student-app 的快照**，不要單邊修改知識點名稱；student-app 更新時整份重新複製
 - student-app 只作參考，不要修改那個 repo
 - 引擎（`lib/engine.ts`）、報告（`lib/report.ts`）是純函式；改邏輯後跑 `npm test`
@@ -15,7 +19,7 @@
 - **AI 解題沿用 student-app 模組，不要自己改寫**：`lib/gemini.ts`、`components/SolutionView.tsx`、`components/GeometryFigure.tsx`、`components/MathText.tsx` 是逐字快照；`lib/solve.ts` 的提示詞由 student-app `app/api/solve/route.ts` 程式擷取。student-app 更新時整份重新同步
 - 問 AI 介面：`components/AskAI.tsx` → `/api/solve`（action: solve／followup）；追問提示詞在 `lib/tutor.ts`
 - **段考衝刺**（`/exam`，說明在 `docs/EXAM.md`）：`lib/exam.ts`（日期推算、主流範圍）、`lib/readiness.ts`（準備度，純函式）、`lib/pool.ts`（題目池，server）
-- **學習習慣**（`/habits`，說明在 `docs/LEARNING-PROFILE.md`）：`lib/learning-profile.ts`（純函式，指標門檻都有研究出處，改了要同步更新文件）、`lib/profile-data.ts`（從 storage 組資料）；冷靜作答在 `app/practice/session/page.tsx`。用語只描述作答方式，不給人格／能力標籤
+- **學習類型**（`/habits`，說明在 `docs/LEARNING-PROFILE.md`）：`lib/learning-profile.ts`（純函式，指標門檻都有研究出處，改了要同步更新文件）、`lib/profile-data.ts`（從 storage 組資料）、`lib/persona.ts`（人格外皮：疾風者、衝鋒者…＋四字代碼）；冷靜作答在 `app/practice/session/page.tsx`。用語只描述作答方式，類型名稱要抽象好聽，**不說強／弱**（粗心、反應慢的同學也不能覺得刺耳）
 - **弱項特訓**（`/drill`）：`lib/drill.ts`（純函式：選題型、每波計畫、達標判定）；session `mode: 'drill'`，`PlanItem.retry` 的錯題本原題由 `lib/session-client.ts` 從本機取、不經 API
 - **今日成果報告**（`/today`，學生版）：`lib/day-result.ts`（純函式）；家長版仍是 `lib/daily-report.ts`
 - **OLE-QS、Prac-sys、student-app 都只讀、絕對不要修改或推送**

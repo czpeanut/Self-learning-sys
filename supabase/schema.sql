@@ -225,3 +225,16 @@ create table if not exists concept_cards (
   updated_at timestamptz not null default now()
 );
 alter table concept_cards enable row level security;
+
+-- ── K書讀書室：誰正在讀（/api/presence，番茄鐘計時中每 30 秒更新 last_seen；2 分鐘沒更新就算離開） ──
+create table if not exists study_presence (
+  student_id   uuid primary key references students(id) on delete cascade,
+  display_name text not null,
+  subject      text not null,
+  topic        text,
+  kind         text not null check (kind in ('focus', 'break')),
+  started_at   timestamptz not null default now(),
+  last_seen    timestamptz not null default now()
+);
+create index if not exists study_presence_seen on study_presence (last_seen);
+alter table study_presence enable row level security;   -- 只走伺服器

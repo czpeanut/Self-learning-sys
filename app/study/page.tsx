@@ -11,7 +11,9 @@ import {
   addDistraction, checkIn, checkOut, endBlock, getAsks, getProfile, getStudyDay, markParentNoteRead,
   startBlock, today, todayLog, unreadParentNote,
 } from '@/lib/storage'
-import { RECORDABLE_SUBJECTS } from '@/lib/taxonomy'
+import StudyRoom from '@/components/StudyRoom'
+import { usePresence } from '@/lib/presence-client'
+import { RECORDABLE_SUBJECTS, getChapters } from '@/lib/taxonomy'
 import { stripFigure } from '@/lib/text'
 import type { AskRecord, DayPlan, Mood, StudyDay } from '@/lib/types'
 import { MOOD_LABEL } from '@/lib/types'
@@ -131,12 +133,13 @@ function InsideView({ day, asks, note, answeredToday, reload }: {
     + (day.active?.kind === 'focus' ? now - day.active.start : 0)
   const focusMin = Math.floor(focusMs / 60000)
   const stuck = asks.filter(a => a.understood === false)
+  const room = usePresence(day.active)
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold">K書模式</h1>
+          <h1 className="text-xl font-bold">K書讀書室</h1>
           <div className="text-sm text-ink-soft">
             {hm(day.checkInAt)} 簽到{day.seat && ` · 座位 ${day.seat}`} · 已在館 {fmtMinutes(Math.floor((now - day.checkInAt) / 60000))}
           </div>
@@ -154,7 +157,10 @@ function InsideView({ day, asks, note, answeredToday, reload }: {
       {leaving && <CheckOutForm onCancel={() => setLeaving(false)} onDone={reload} />}
 
       <div className="grid gap-4 md:grid-cols-[1fr_300px]">
-        <FocusTimer day={day} now={now} onChange={reload} />
+        <div className="space-y-4">
+          <FocusTimer day={day} now={now} onChange={reload} />
+          <StudyRoom people={room.people} online={room.online} />
+        </div>
         <div className="space-y-4">
           <div className="card space-y-3 p-4">
             <h2 className="font-semibold">今日目標</h2>
@@ -223,6 +229,8 @@ function beep() {
 function FocusTimer({ day, now, onChange }: { day: StudyDay; now: number; onChange: () => void }) {
   const subjects = [...day.plan.subjects, '其他']
   const [subject, setSubject] = useState(subjects[0])
+  const [topic, setTopic] = useState('')
+  const chapters = getChapters(subject)
   const active = day.active
   const remaining = active ? active.plannedMin * 60000 - (now - active.start) : 0
 
@@ -254,12 +262,12 @@ function FocusTimer({ day, now, onChange }: { day: StudyDay; now: number; onChan
       {active ? (
         <div className="py-4 text-center">
           <div className={`text-sm font-medium ${active.kind === 'focus' ? 'text-brand-600' : 'text-green-700'}`}>
-            {active.kind === 'focus' ? `專注中 · ${active.subject}` : '休息中'}
+            {active.kind === 'focus' ? `專注中 · ${active.subject}${active.topic ? ` · ${active.topic}` : ''}` : '休息中'}
           </div>
           <div className="my-2 text-6xl font-bold tabular-nums tracking-tight">{String(mm).padStart(2, '0')}:{String(ss).padStart(2, '0')}</div>
           <ProgressBar value={now - active.start} max={active.plannedMin * 60000} className="mx-auto max-w-sm" />
           {active.kind === 'focus' && (
-            <div className="mt-2 text-xs text-ink-muted">離開這個畫面超過 15 秒會記為分心（目前 {active.distractions} 次）· 用本系統練習題目不算</div>
+            <div className="mt-2 text-xs text-ink-muted">分心 {active.distractions} 次</div>
           )}
           <button className="btn-outline mt-4" onClick={() => { endBlock(); onChange() }}>提前結束</button>
         </div>
@@ -274,14 +282,26 @@ function FocusTimer({ day, now, onChange }: { day: StudyDay; now: number; onChan
             <div className="label mb-1.5">這段要讀</div>
             <div className="flex flex-wrap gap-1.5">
               {subjects.map(s => (
-                <button key={s} onClick={() => setSubject(s)} className={`leaf-sm px-3 py-1 text-sm ${s === subject ? 'bg-brand-500 text-white' : 'bg-black/5 text-ink-soft'}`}>{s}</button>
+                <button key={s} onClick={() => { setSubject(s); setTopic('') }} className={`leaf-sm px-3 py-1 text-sm ${s === subject ? 'bg-brand-500 text-white' : 'bg-black/5 text-ink-soft'}`}>{s}</button>
               ))}
+            </div>
+          </div>
+          <div>
+            <div className="label mb-1.5">內容</div>
+            <div className="flex flex-wrap gap-2">
+              {chapters.length > 0 && (
+                <select className="max-w-[14rem] border border-black/10 bg-white px-2 py-1.5 text-sm outline-none focus:border-brand-500" value={chapters.includes(topic) ? topic : ''} onChange={e => setTopic(e.target.value)} aria-label="章節">
+                  <option value="">選章節</option>
+                  {chapters.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              )}
+              <input className="min-w-0 flex-1 border border-black/10 px-3 py-1.5 text-sm outline-none focus:border-brand-500" maxLength={30} placeholder="或自己填，例：講義 3-2" value={chapters.includes(topic) ? '' : topic} onChange={e => setTopic(e.target.value)} />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {PRESETS.map(p => (
               <button key={p.label} className={p.kind === 'focus' ? 'btn-primary py-3' : 'btn-outline py-3'}
-                onClick={() => { startBlock(p.kind === 'focus' ? subject : '休息', p.kind, p.min); onChange() }}>{p.label}</button>
+                onClick={() => { startBlock(p.kind === 'focus' ? subject : '休息', p.kind, p.min, p.kind === 'focus' ? topic.trim() || undefined : undefined); onChange() }}>{p.label}</button>
             ))}
           </div>
         </div>
@@ -301,6 +321,7 @@ function TodayBlocks({ day }: { day: StudyDay }) {
           <div key={i} className="flex items-center gap-3 text-sm">
             <span className="w-24 shrink-0 tabular-nums text-ink-muted">{hm(b.start)}–{hm(b.end)}</span>
             <span className={`chip ${b.kind === 'focus' ? 'bg-brand-50 text-brand-700' : 'bg-green-50 text-green-800'}`}>{b.kind === 'focus' ? b.subject : '休息'}</span>
+            {b.topic && <span className="truncate text-ink-soft">{b.topic}</span>}
             <span className="text-ink-soft">{Math.round((b.end - b.start) / 60000)} 分</span>
             {b.kind === 'focus' && (b.completed ? <span className="text-green-700">✓ 完成</span> : <span className="text-ink-muted">提前結束</span>)}
             {b.distractions > 0 && <span className="text-amber-700">分心 {b.distractions} 次</span>}

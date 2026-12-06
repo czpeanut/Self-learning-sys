@@ -4,6 +4,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import ProgressTabs from '@/components/ProgressTabs'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Empty, ProgressBar, Tile, fmtPct } from '@/components/ui'
 import { buildDayResult } from '@/lib/day-result'
@@ -54,7 +55,8 @@ function TodayView() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="space-y-5">
+      <ProgressTabs />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="text-sm text-ink-muted">今日成果報告</div>

@@ -6,6 +6,7 @@ import InstallApp from '@/components/InstallApp'
 import { HeroDecor } from '@/components/brand'
 import { useExamReadiness } from '@/lib/use-exam-readiness'
 import type { LearningProfile } from '@/lib/learning-profile'
+import { personaOf } from '@/lib/persona'
 import { collectProfile } from '@/lib/profile-data'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Empty, Tile, fmtPct } from '@/components/ui'
@@ -189,12 +190,12 @@ function ParentView() {
 
           {habits?.enough && habits.patterns.length > 0 && (
             <section className="card p-5">
-              <h2 className="font-semibold">🧭 學習習慣觀察</h2>
-              <p className="text-xs text-ink-muted">近期 {habits.total} 題的作答方式</p>
+              <h2 className="font-semibold">🧭 學習類型：{personaOf(habits).name}</h2>
+              <p className="text-xs text-ink-muted">近期 {habits.total} 題 · {personaOf(habits).tagline}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {habits.patterns.slice(0, 3).map(x => (
-                  <span key={x.id} className={`chip ${x.tone === 'good' ? 'bg-green-50 text-green-800' : x.tone === 'concern' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800'}`}>
-                    {x.tone === 'good' ? '✓' : x.tone === 'concern' ? '▲' : '◐'} {x.name}
+                  <span key={x.id} className={`chip ${x.tone === 'good' ? 'bg-green-50 text-green-800' : x.tone === 'concern' ? 'bg-orange-50 text-orange-800' : 'bg-amber-50 text-amber-800'}`}>
+                    {x.tone === 'good' ? '✓' : x.tone === 'concern' ? '◆' : '◐'} {x.name}
                   </span>
                 ))}
               </div>
