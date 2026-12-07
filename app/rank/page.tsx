@@ -4,7 +4,7 @@
 // 雲端模式從 /api/leaderboard 拿全館（名字遮罩）；裝置帳號模式只有自己。
 
 import { useEffect, useState } from 'react'
-import { Icon } from '@/components/brand'
+import { Icon, RunnerLoader } from '@/components/brand'
 import { CLOUD } from '@/lib/auth-shared'
 import { type Board, BOARDS, type RankRow, buildRanking } from '@/lib/leaderboard'
 import { getActivity, getProfile, getStudyDays, today } from '@/lib/storage'
@@ -53,7 +53,7 @@ export default function RankPage() {
       </div>
 
       {err && <div className="text-xs text-ink-muted">{err}</div>}
-      {!rows ? <div className="text-sm text-ink-muted">載入中…</div> : rows.length === 0 ? <div className="card p-6 text-center text-sm text-ink-muted">這週還沒有紀錄</div> : (
+      {!rows ? <RunnerLoader label="計算排名" /> : rows.length === 0 ? <div className="card p-6 text-center text-sm text-ink-muted">這週還沒有紀錄</div> : (
         <>
           {/* 前三名：頒獎台 */}
           <div className="grid grid-cols-3 items-end gap-2">

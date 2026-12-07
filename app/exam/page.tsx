@@ -3,6 +3,7 @@
 // 段考衝刺：選段考（沒選就依日期推算、帶主流範圍）→ 列出範圍內所有題型 → 量化「這次段考還缺什麼」→ 針對缺口練習
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { RunnerLoader } from '@/components/brand'
 import Link from 'next/link'
 import ProgressTabs from '@/components/ProgressTabs'
 import { useRouter } from 'next/navigation'
@@ -104,7 +105,7 @@ export default function ExamPage() {
       ) : loadErr ? (
         <div className="card p-5 text-sm text-red-600">{loadErr}</div>
       ) : !cat || !readiness ? (
-        target.units.length === 0 ? <Empty>請先在上方勾選範圍內的單元</Empty> : <div className="card p-6 text-center text-sm text-ink-muted">載入題型中…</div>
+        target.units.length === 0 ? <Empty>請先在上方勾選範圍內的單元</Empty> : <div className="card"><RunnerLoader label="載入題型" /></div>
       ) : (
         <>
           <ReadinessPanel r={readiness} target={target} onStart={start} />

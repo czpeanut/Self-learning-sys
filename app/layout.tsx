@@ -7,11 +7,11 @@ import RegisterSW from '@/components/RegisterSW'
 import { EARLY_CAPTURE_SCRIPT } from '@/lib/install-script'
 
 export const metadata: Metadata = {
-  title: '自習有方向',
+  title: '讀向',
   description: '國中生自主學習系統：選範圍 → 自適應多波練習 → 學習報告',
-  applicationName: '自習有方向',
+  applicationName: '讀向',
   // iPhone「加入主畫面」後全螢幕開啟、狀態列配色、主畫面名稱
-  appleWebApp: { capable: true, title: '自習有方向', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: '讀向', statusBarStyle: 'default' },
   icons: {
     icon: [{ url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { url: '/icons/icon.svg', type: 'image/svg+xml' }],
     apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }],

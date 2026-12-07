@@ -1,6 +1,6 @@
 'use client'
 
-// 導覽（自習有方向）：
+// 導覽（讀向）：
 //   平板／桌機（md 以上）＝左側導覽：字標＋圖示＋文字（作用中＝螢光綠圓角底），下方是帳號與安裝（安裝放最後）
 //   手機＝頂部身分列＋底部導航（中間是導航拍檔造型的「開始自習」主鈕；「更多」打開全部頁面的入口）
 // 作答中、後台不顯示（由 Shell 決定）
@@ -41,7 +41,7 @@ export default function Nav() {
     <>
       {/* ── 平板／桌機：左側導覽 ── */}
       <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-[208px] flex-col border-r border-line bg-white md:flex">
-        <Link href="/" aria-label="自習有方向首頁" className="px-5 pb-5 pt-6"><Wordmark size={21} /></Link>
+        <Link href="/" aria-label="讀向首頁" className="px-5 pb-5 pt-6"><Wordmark size={21} /></Link>
         <nav aria-label="主選單" data-tour="nav" className="flex w-full flex-1 flex-col gap-1 overflow-y-auto px-3 pb-2">
           {PAGES.map(l => (
             <Link key={l.href} href={l.href} aria-current={active(l.href) ? 'page' : undefined}
@@ -60,7 +60,7 @@ export default function Nav() {
 
       {/* ── 手機：身分列 ── */}
       <header className="no-print sticky top-0 z-30 flex items-center gap-2.5 border-b border-line bg-paper/95 px-4 py-2.5 backdrop-blur md:hidden">
-        <Link href="/" aria-label="自習有方向首頁"><Wordmark size={18} sub={false} /></Link>
+        <Link href="/" aria-label="讀向首頁"><Wordmark size={18} sub={false} /></Link>
         <div className="ml-auto flex items-center gap-1">
           <UserChip />
           <InstallApp />

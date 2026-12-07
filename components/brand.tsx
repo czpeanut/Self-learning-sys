@@ -1,8 +1,8 @@
-// 「自習有方向」視覺的共用元件：標誌、字標、導航圖形、導航拍檔（吉祥物）、斜紋、圖示、功能入口、刻度環、徽章
+// 「讀向」視覺的共用元件：標誌、字標、導航圖形、導航拍檔（吉祥物）、斜紋、圖示、功能入口、刻度環、徽章
 
 import Link from 'next/link'
 
-export const BRAND = '自習有方向'
+export const BRAND = '讀向'
 
 /** 標誌：導航拍檔的頭（藍色圓角三角＋兩隻眼睛），放在螢光綠圓角方塊上 */
 export function BrandMark({ size = 32 }: { size?: number }) {
@@ -28,12 +28,12 @@ export function NavNode({ size = 56, className = '' }: { size?: number; classNam
   )
 }
 
-/** 字標：「自習」墨黑＋「有方向」電光藍＋導航圖形，下面一行 AI STUDY NAVIGATOR */
+/** 字標：「讀」墨黑＋「向」電光藍＋導航圖形，下面一行 AI STUDY NAVIGATOR */
 export function Wordmark({ size = 22, sub = true }: { size?: number; sub?: boolean }) {
   return (
     <span className="inline-flex items-center gap-1.5">
       <span className="flex flex-col">
-        <span className="font-black leading-none tracking-tight" style={{ fontSize: size }}>自習<span className="text-brand-500">有方向</span></span>
+        <span className="font-black leading-none tracking-tight" style={{ fontSize: size }}>讀<span className="text-brand-500">向</span></span>
         {sub && <span className="mt-1 font-head font-bold uppercase leading-none tracking-[0.08em] text-ink-soft" style={{ fontSize: Math.max(7, size * 0.3) }}>AI Study Navigator</span>}
       </span>
       <NavNode size={size * 1.5} />
@@ -48,31 +48,62 @@ export function Stripes({ h = 18, className = '' }: { h?: number; className?: st
 
 export type MascotPose = 'run' | 'point' | 'look' | 'tablet' | 'wave'
 
-/** 導航拍檔：藍色圓角三角＋白色眼睛＋墨黑手腳；定位（look）／指路（point）／回饋（tablet）／出發（run）／打招呼（wave） */
-export function Mascot({ pose = 'wave', size = 120, className = '' }: { pose?: MascotPose; size?: number; className?: string }) {
-  const limb = { fill: 'none', stroke: '#17201f', strokeWidth: 5.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
-  const arms: Record<MascotPose, React.ReactNode> = {
-    run: <><path d="M34 62 L20 70 L14 60" {...limb} /><path d="M84 52 L98 44 L104 50" {...limb} /></>,
-    point: <><path d="M34 62 L24 74" {...limb} /><path d="M84 48 L104 34" {...limb} /><path d="M102 30 l8 -5" {...limb} strokeWidth={4} /></>,
-    look: <><path d="M34 46 L30 30 L52 26" {...limb} /><path d="M80 60 L92 72" {...limb} /></>,
-    tablet: <><path d="M34 62 L42 76" {...limb} /><path d="M80 60 L88 74" {...limb} /></>,
-    wave: <><path d="M34 62 L22 74" {...limb} /><path d="M84 50 L100 36 L102 24" {...limb} /></>,
+// 身體（viewBox 120×124）：左邊 x=30、上緣 (46,9)→(96,38)、下緣 (96,56)→(46,85)。
+// 手腳畫在身體「後面」、起點在身體裡面，看起來就是從身體長出來的；只有要碰到臉前面的動作（看遠方、拿平板）才畫在前面，起點剛好落在身體邊緣
+const BODY = 'M30 18c0-8 8.6-12.8 15.6-8.8l50 29c7 4 7 14 0 18l-50 29C38.6 89.2 30 84.4 30 76.4z'
+const HIP_A = [50, 74] as const, HIP_B = [64, 67] as const, SH_L = [40, 56] as const, SH_R = [78, 50] as const
+
+/** 導航拍檔：藍色圓角三角＋白色眼睛＋墨黑手腳；定位（look）／指路（point）／回饋（tablet）／出發（run）／打招呼（wave）。animate＝跑步動畫（只對 run） */
+export function Mascot({ pose = 'wave', size = 120, className = '', animate = false }: { pose?: MascotPose; size?: number; className?: string; animate?: boolean }) {
+  const limb = { fill: 'none', stroke: '#17201f', strokeWidth: 6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+  const run = pose === 'run'
+  const anim = run && animate
+  const g = (cls: string, o: readonly [number, number], d: string) =>
+    <g className={anim ? cls : undefined} style={anim ? { transformOrigin: `${o[0]}px ${o[1]}px` } : undefined}><path d={d} {...limb} /></g>
+  // 後面那層（身體擋住起點）
+  const legs = run
+    ? <>{g('mc-leg-a', HIP_A, 'M50 74 L38 98 L26 100')}{g('mc-leg-b', HIP_B, 'M64 67 L80 92 L82 108')}</>
+    : <><path d="M50 74 L48 110 L38 112" {...limb} /><path d="M64 67 L68 110 L78 112" {...limb} /></>
+  const back: Record<MascotPose, React.ReactNode> = {
+    run: <>{g('mc-arm-a', SH_L, 'M40 56 L18 66 L12 56')}{g('mc-arm-b', SH_R, 'M78 50 L100 60 L108 50')}</>,
+    point: <><path d="M40 58 L22 74" {...limb} /><path d="M78 46 L104 30" {...limb} /><path d="M104 30 l9 -4" {...limb} strokeWidth={4.5} /></>,
+    look: <path d="M78 52 L98 68" {...limb} />,
+    tablet: null,
+    wave: <><path d="M40 58 L20 72" {...limb} /><path d="M78 46 L98 30 L100 15" {...limb} /></>,
   }
-  const legs = pose === 'run'
-    ? <><path d="M46 92 L38 106 L26 108" {...limb} /><path d="M66 92 L80 102 L84 116" {...limb} /></>
-    : <><path d="M48 94 L46 114 L36 116" {...limb} /><path d="M66 94 L68 114 L78 116" {...limb} /></>
+  const front: Partial<Record<MascotPose, React.ReactNode>> = {
+    look: <path d="M30.5 50 L22 34 L50 27" {...limb} />,
+    tablet: <><path d="M30.5 64 L56 76" {...limb} /><path d="M86 60 L94 72" {...limb} /></>,
+  }
   return (
-    <svg width={size} height={size} viewBox="0 0 120 124" aria-hidden className={`shrink-0 ${className}`}>
-      <ellipse cx="58" cy="117" rx="34" ry="5" fill="#d5f544" />
-      {legs}
-      <path d="M30 18c0-8 8.6-12.8 15.6-8.8l50 29c7 4 7 14 0 18l-50 29C38.6 89.2 30 84.4 30 76.4z" fill="#3155ff" />
-      <rect x="47" y="38" width="6" height="15" rx="3" fill="#fff" /><rect x="59" y="38" width="6" height="15" rx="3" fill="#fff" />
-      {arms[pose]}
-      {pose === 'tablet' && <rect x="60" y="56" width="34" height="26" rx="4" fill="#6b7372" stroke="#17201f" strokeWidth={4} transform="rotate(-12 77 69)" />}
-      {pose === 'look' && <path d="M104 20c-6 0-10 4.4-10 9.6 0 7 10 16.4 10 16.4s10-9.4 10-16.4c0-5.2-4-9.6-10-9.6z" fill="#d5f544" stroke="#17201f" strokeWidth={2.5} />}
-      {(pose === 'run' || pose === 'point') && <><path d="M106 60 l10 -2 M104 68 l9 3" stroke="#ff7a3d" strokeWidth={4} strokeLinecap="round" /></>}
-      {pose === 'tablet' && <path d="M14 30 l-6 -5 M20 22 l-3 -8 M100 26 l5 -7 M108 34 l8 -3" stroke="#ff7a3d" strokeWidth={4} strokeLinecap="round" />}
+    <svg width={size} height={size} viewBox="0 0 120 124" aria-hidden className={`shrink-0 overflow-visible ${className}`}>
+      <ellipse cx="57" cy="116" rx="34" ry="5" fill="#d5f544" className={anim ? 'mc-shadow' : undefined} style={anim ? { transformOrigin: '57px 116px' } : undefined} />
+      <g className={anim ? 'mc-bob' : undefined}>
+        {legs}
+        {back[pose]}
+        <path d={BODY} fill="#3155ff" />
+        <rect x="47" y="38" width="6" height="15" rx="3" fill="#fff" /><rect x="59" y="38" width="6" height="15" rx="3" fill="#fff" />
+        {pose === 'tablet' && <rect x="56" y="58" width="36" height="26" rx="4" fill="#6b7372" stroke="#17201f" strokeWidth={4} transform="rotate(-12 74 71)" />}
+        {front[pose]}
+      </g>
+      {pose === 'look' && <path d="M104 18c-6 0-10 4.4-10 9.6 0 7 10 16.4 10 16.4s10-9.4 10-16.4c0-5.2-4-9.6-10-9.6z" fill="#d5f544" stroke="#17201f" strokeWidth={2.5} />}
+      {run && <g className={anim ? 'mc-speed' : undefined}><path d="M4 40 h12 M0 52 h14 M6 64 h9" stroke="#ff7a3d" strokeWidth={4} strokeLinecap="round" /></g>}
+      {pose === 'point' && <path d="M108 52 l9 -2 M106 60 l8 3" stroke="#ff7a3d" strokeWidth={4} strokeLinecap="round" />}
+      {pose === 'tablet' && <path d="M16 28 l-6 -5 M22 20 l-3 -8 M100 24 l5 -7 M108 32 l8 -3" stroke="#ff7a3d" strokeWidth={4} strokeLinecap="round" />}
     </svg>
+  )
+}
+
+/** 載入動畫：導航拍檔在跑道上跑步（地上斜紋往後退），下面一行字。delay＝晚一點才出現，快速載入就不會閃一下 */
+export function RunnerLoader({ label = '載入中', size = 84, className = '', delay = true }: { label?: string; size?: number; className?: string; delay?: boolean }) {
+  return (
+    <div role="status" aria-live="polite" className={`flex flex-col items-center justify-center py-6 ${delay ? 'runner-in' : ''} ${className}`}>
+      <div className="relative" style={{ width: size * 2.2 }}>
+        <div className="mx-auto" style={{ width: size }}><Mascot pose="run" size={size} animate /></div>
+        <div className="runner-track mt-[-6px] h-2.5 w-full overflow-hidden rounded-full" />
+      </div>
+      <div className="mt-3 text-sm font-bold text-ink">{label}<span className="runner-dots" /></div>
+    </div>
   )
 }
 

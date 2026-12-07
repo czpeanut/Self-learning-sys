@@ -67,7 +67,7 @@ export default function InstallApp({ variant = 'nav' }: { variant?: 'nav' | 'rai
       ) : (
         <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
           <div>
-            <div className="font-semibold">📲 把自習有方向加到主畫面</div>
+            <div className="font-semibold">📲 把讀向加到主畫面</div>
             <div className="text-sm text-ink-soft">全螢幕開啟，不用找網址</div>
           </div>
           <button className="btn-primary" onClick={click}>{env === 'installable' ? '一鍵安裝' : '怎麼安裝？'}</button>
@@ -120,7 +120,7 @@ export function InstallPopup() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icons/icon-192.png" alt="" className="h-14 w-14 leaf" />
         <div>
-          <div className="text-lg font-bold">安裝「自習有方向」App</div>
+          <div className="text-lg font-bold">安裝「讀向」App</div>
           <div className="text-sm text-ink-soft">加到主畫面，下次一點就開、全螢幕更專心</div>
         </div>
       </div>
@@ -157,7 +157,7 @@ function Steps({ env }: { env: Env }) {
         <li>請用 <b>Safari</b> 開啟本頁（iPhone 上其他瀏覽器可能沒有此選項）</li>
         <li>點下方工具列的 <b>分享</b> 按鈕 <span className="inline-block rounded border px-1">⬆︎</span></li>
         <li>往下滑，選 <b>「加入主畫面」</b></li>
-        <li>按右上角 <b>「新增」</b>，主畫面就會出現「自習有方向」圖示</li>
+        <li>按右上角 <b>「新增」</b>，主畫面就會出現「讀向」圖示</li>
       </ol>
     )
   }

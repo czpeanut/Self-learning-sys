@@ -6,6 +6,7 @@
 //  3. 詳解快取在本機，同一題不重複花 AI 費用；AI 答案與題目答案不同時標記「題目可能有誤」
 
 import { useEffect, useRef, useState } from 'react'
+import { RunnerLoader } from './brand'
 import SolutionView from './SolutionView'
 import { answerLetter } from '@/lib/tutor'
 import { getAsk, saveAsk } from '@/lib/storage'
@@ -98,6 +99,7 @@ export default function AskAI({ q, autoOpen = false }: { q: Question; autoOpen?:
         <button className="btn-outline w-full" disabled={!!loading || !status} onClick={solve}>
           {loading ? `🤖 AI 正在解題並畫圖…（${elapsed} 秒，通常 15–40 秒）` : '🤖 看不懂？請 AI 一步一步講解（含圖）'}
         </button>
+        {loading && <RunnerLoader label={`AI 解題中 ${elapsed} 秒`} size={64} delay={false} className="!py-2" />}
         {error && <ErrorLine msg={error.msg} onRetry={error.retry} />}
       </div>
     )
@@ -121,7 +123,7 @@ export default function AskAI({ q, autoOpen = false }: { q: Question; autoOpen?:
         </div>
       ))}
 
-      {loading === 'followup' && <div className="text-ink-muted">🤖 AI 思考中…（{elapsed} 秒）</div>}
+      {loading === 'followup' && <RunnerLoader label={`AI 思考中 ${elapsed} 秒`} size={56} delay={false} className="!py-2" />}
       {error && <ErrorLine msg={error.msg} onRetry={error.retry} />}
 
       {!loading && (

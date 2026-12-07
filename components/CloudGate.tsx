@@ -5,7 +5,7 @@
 //   管理員：Google 登入（白名單），只能進 /admin 管理學生帳號
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Mascot, Wordmark } from './brand'
+import { Mascot, Wordmark, RunnerLoader } from './brand'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { IDLE_LOGOUT_MS, currentUser, idleFor, setCloudUser, touch } from '@/lib/accounts'
@@ -75,7 +75,7 @@ export default function CloudGate({ children }: { children: React.ReactNode }) {
     return () => { evs.forEach(e => window.removeEventListener(e, onAct)); clearInterval(t); window.removeEventListener('sls-logout', onLogout) }
   }, [st.s, signOut])
 
-  if (st.s === 'loading') return <Centered><div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-brand-100 border-t-brand-500" /><div className="mt-3 text-sm text-ink-soft">{st.msg ?? '載入中…'}</div></Centered>
+  if (st.s === 'loading') return <Centered><RunnerLoader label={(st.msg ?? '載入中').replace(/…$/, '')} size={96} delay={false} /></Centered>
   if (st.s === 'login') return <StudentLogin error={st.error} admin={path.startsWith('/admin')} />
   if (st.s === 'blocked') {
     return (

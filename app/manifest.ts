@@ -4,8 +4,8 @@ import type { MetadataRoute } from 'next'
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: '自習有方向',
-    short_name: '有方向',
+    name: '讀向',
+    short_name: '讀向',
     description: '國中生自主學習：選範圍 → 自適應多波練習 → 學習報告；K書模式、問 AI、家長日報',
     lang: 'zh-TW',
     start_url: '/',

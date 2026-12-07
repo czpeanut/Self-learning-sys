@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { RunnerLoader } from '@/components/brand'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import AskAI from '@/components/AskAI'
@@ -97,9 +98,7 @@ function SessionRunner() {
             </>
           ) : (
             <>
-              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-brand-100 border-t-brand-500" />
-              <div className="mt-3 font-medium">正在為你準備第 {session.rounds.length + 1} 波題目…</div>
-              <div className="mt-1 text-sm text-ink-muted">依你的作答情況挑選知識點與難度</div>
+              <RunnerLoader label={`準備第 ${session.rounds.length + 1} 波題目`} size={96} delay={false} />
             </>
           )}
         </div>

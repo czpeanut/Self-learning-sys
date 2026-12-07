@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- 自習有方向標誌：螢光綠圓角方塊上的導航拍檔（藍色圓角三角＋兩隻眼睛） -->
+  <!-- 讀向標誌：螢光綠圓角方塊上的導航拍檔（藍色圓角三角＋兩隻眼睛） -->
   <rect x="0" y="0" width="512" height="512" rx="112" fill="#d5f544"/>
   <path d="M150 112c0-40 43-64 78-44l196 113c35 20 35 70 0 90L228 384c-35 20-78-4-78-44z" fill="#3155ff" stroke="#17201f" stroke-width="24" stroke-linejoin="round"/>
   <rect x="216" y="184" width="30" height="76" rx="15" fill="#fff"/>

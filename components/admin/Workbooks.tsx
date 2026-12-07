@@ -4,6 +4,7 @@
 // 狀態總表每 30 秒更新，一眼看到每位學生在第幾輪、閱到哪、卡在哪些前置觀念
 
 import { useCallback, useEffect, useState } from 'react'
+import { RunnerLoader } from '@/components/brand'
 import Link from 'next/link'
 import WorkbookScan from '@/components/WorkbookScan'
 import { BOOK_NAME, examCount } from '@/lib/exam'
@@ -183,7 +184,7 @@ function WorkbookDetail({ id, onChanged, onError, onSelect }: { id: string; onCh
   const act = async (body: Record<string, unknown>) => {
     try { const r = await adminApi<{ id?: string }>('/api/admin/workbooks', 'POST', { id, ...body }); await load(); onChanged(); return r } catch (e) { onError(errMsg(e)) }
   }
-  if (!d) return <section className="card p-5 text-sm text-ink-muted">載入中…</section>
+  if (!d) return <section className="card"><RunnerLoader /></section>
 
   const graded = Object.keys(d.results).length
   return (

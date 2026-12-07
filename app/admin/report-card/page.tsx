@@ -45,7 +45,7 @@ function ReportCard() {
       </div>
 
       <header className="border-b-2 border-ink pb-3 text-center">
-        <div className="text-sm text-ink-muted">自習有方向</div>
+        <div className="text-sm text-ink-muted">讀向</div>
         <h1 className="text-2xl font-bold">學習程度成績單</h1>
         <div className="mt-1 text-sm">{c.student.name}（{c.student.username}）{c.student.grade && ` · ${c.student.grade}`}{c.student.school && ` · ${c.student.school}`}</div>
         <div className="text-xs text-ink-muted">統計區間 {c.range.from} ～ {c.range.to}</div>

@@ -7,6 +7,7 @@
 // 熟練規則與段考準備度相同（lib/readiness.ts）
 
 import { useEffect, useMemo, useState } from 'react'
+import { RunnerLoader } from './brand'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { masteryLevel } from '@/lib/engine'
@@ -101,7 +102,7 @@ function BankStatus({ subject }: { subject: string }) {
         ))}
       </div>
 
-      {err ? <p className="text-sm text-ink-muted">{err}</p> : !r || !cat ? <p className="text-sm text-ink-muted">載入題型…</p> : (
+      {err ? <p className="text-sm text-ink-muted">{err}</p> : !r || !cat ? <RunnerLoader label="載入題型" /> : (
         <>
           {/* 總覽：已熟練／全部題型、還沒練幾個 */}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

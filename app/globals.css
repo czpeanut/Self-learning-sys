@@ -5,7 +5,7 @@
 @tailwind utilities;
 
 /*
-  視覺「自習有方向」（品牌提案 B · AI STUDY NAVIGATOR）
+  視覺「讀向」（品牌提案 B · AI STUDY NAVIGATOR）
   - 色彩：暖白 #F7F4EB 背景、墨黑 #17201F 文字、電光藍 #3155FF 重點行動、螢光綠 #D5F544 強調標記、活力橙 #FF7A3D 輔助強調、清爽藍 #DCE9FF 輔助背景
   - 鮮明撞色：一律平塗，不用漸層（--brand-grad 等舊變數保留名稱，但現在都是單色）
   - 主元件（主要按鈕、NEXT STEP 卡、選取中的方塊）＝墨黑描邊＋往下的硬陰影；一般卡片＝白底細邊圓角
@@ -176,3 +176,32 @@ main { animation: pageIn 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
 .sr-twinkle { animation: srTwinkle 3s ease-in-out infinite; }
 .sr-me { transform-box: fill-box; animation: srMe 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .sr-bob, .sr-sway, .sr-page, .sr-glow, .sr-steam, .sr-twinkle, .sr-me { animation: none; } }
+
+/* ── 讀向小人動畫 ── */
+/* 跑步：手腳交替擺動、身體上下彈、影子跟著縮放、速度線往後飄（components/brand.tsx 的 Mascot animate） */
+@keyframes mcLegA { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(26deg); } }
+@keyframes mcLegB { 0%, 100% { transform: rotate(22deg); } 50% { transform: rotate(-24deg); } }
+@keyframes mcArmA { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(-22deg); } }
+@keyframes mcArmB { 0%, 100% { transform: rotate(-26deg); } 50% { transform: rotate(24deg); } }
+@keyframes mcBob { 0%, 50%, 100% { transform: translateY(0); } 25%, 75% { transform: translateY(-5px); } }
+@keyframes mcShadow { 0%, 50%, 100% { transform: scaleX(1); } 25%, 75% { transform: scaleX(0.82); } }
+@keyframes mcSpeed { 0% { transform: translateX(6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateX(-10px); opacity: 0; } }
+.mc-leg-a { animation: mcLegA 0.56s ease-in-out infinite; }
+.mc-leg-b { animation: mcLegB 0.56s ease-in-out infinite; }
+.mc-arm-a { animation: mcArmA 0.56s ease-in-out infinite; }
+.mc-arm-b { animation: mcArmB 0.56s ease-in-out infinite; }
+.mc-bob { animation: mcBob 0.56s ease-in-out infinite; }
+.mc-shadow { animation: mcShadow 0.56s ease-in-out infinite; }
+.mc-speed { animation: mcSpeed 0.56s linear infinite; }
+/* 跑道：藍橙綠斜紋一直往後退 */
+@keyframes runnerTrack { from { background-position: 0 0; } to { background-position: -54px 0; } }
+.runner-track { background: repeating-linear-gradient(-60deg, #3155ff 0 10px, transparent 10px 18px, #ff7a3d 18px 28px, transparent 28px 36px, #d5f544 36px 46px, transparent 46px 54px); background-size: 54px 100%; animation: runnerTrack 0.56s linear infinite; opacity: 0.85; }
+/* 「載入中…」的點點 */
+@keyframes runnerDots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75%, 100% { content: '...'; } }
+.runner-dots::after { content: ''; display: inline-block; width: 1.2em; text-align: left; animation: runnerDots 1.2s steps(1) infinite; }
+/* 晚 0.18 秒才淡入：快速載入時不會閃一下 */
+@keyframes runnerIn { from { opacity: 0; } to { opacity: 1; } }
+.runner-in { animation: runnerIn 0.25s ease-out 0.18s backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .mc-leg-a, .mc-leg-b, .mc-arm-a, .mc-arm-b, .mc-bob, .mc-shadow, .mc-speed, .runner-track, .runner-dots::after { animation: none; }
+}

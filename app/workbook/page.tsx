@@ -3,6 +3,7 @@
 // 學生：專屬教材——每一輪的狀態、閱卷結果、要補的前置觀念；做完可以自己拍照閱卷
 
 import { useCallback, useEffect, useState } from 'react'
+import { RunnerLoader } from '@/components/brand'
 import ConceptCard from '@/components/ConceptCard'
 import WorkbookScan from '@/components/WorkbookScan'
 import { Empty } from '@/components/ui'
@@ -22,7 +23,7 @@ export default function WorkbookPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <h1 className="text-xl font-bold">專屬教材</h1>
-      {!list ? <p className="text-sm text-ink-muted">載入中…</p> : list.length === 0 ? <Empty>還沒有專屬教材</Empty> : list.map(w => {
+      {!list ? <RunnerLoader /> : list.length === 0 ? <Empty>還沒有專屬教材</Empty> : list.map(w => {
         const s = w.summary
         const isOpen = open === w.id
         return (
