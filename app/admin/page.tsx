@@ -59,11 +59,10 @@ function Console() {
             <div className="kicker mt-1">ERP · Back office</div>
           </div>
         </div>
-        <nav className="flex max-w-full gap-0.5 overflow-x-auto border border-line bg-white p-1 shadow-card">
+        <nav className="flex max-w-full gap-0.5 overflow-x-auto rounded-xl border border-line bg-white p-1">
           {tabs.map(t => (
             <button key={t.id} onClick={() => router.replace(`/admin?tab=${t.id}`)} aria-current={tab === t.id ? 'page' : undefined}
-              className={`shrink-0 px-4 py-2 text-sm leaf-sm ${tab === t.id ? 'font-bold text-ink shadow-[0_6px_14px_-6px_rgba(95,227,161,0.8)]' : 'text-ink-muted hover:bg-ink/[.04] hover:text-ink'}`}
-              style={tab === t.id ? { background: 'var(--brand-grad)' } : undefined}>{t.label}</button>
+              className={`shrink-0 rounded-lg px-4 py-2 text-sm ${tab === t.id ? 'bg-lime font-black text-ink' : 'text-ink-muted hover:bg-ink/[.04] hover:text-ink'}`}>{t.label}</button>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2.5">

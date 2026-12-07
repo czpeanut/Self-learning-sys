@@ -5,11 +5,12 @@
 
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { currentUser } from '@/lib/accounts'
+import { Mascot } from './brand'
 
 type Step = { target: string; title: string; body: string }
 const STEPS: Step[] = [
+  { target: 'start', title: 'NEXT STEP', body: '今天先做這件，按「開始練習」就出發' },
   { target: 'goal', title: '今日目標', body: '每天練幾題，圈滿就達標' },
-  { target: 'start', title: '開始自習', body: '選範圍，系統依你的程度出題' },
   { target: 'entries', title: '功能入口', body: '錯題本、弱項特訓、K書讀書室、排行榜都在這' },
   { target: 'progress', title: '學習進度', body: '段考準備度、各題型熟練度、你的學習類型' },
   { target: 'tasks', title: '今日任務', body: '照順序做，最上面最重要' },
@@ -95,11 +96,11 @@ export default function Tour() {
       {/* 挖空遮罩：用大陰影把目標以外變暗 */}
       {box ? (
         <div className="pointer-events-none fixed transition-all duration-300"
-          style={{ left: box.left - pad, top: box.top - pad, width: box.width + pad * 2, height: box.height + pad * 2, boxShadow: '0 0 0 9999px rgba(18,26,46,0.62)', outline: '3px solid #5fe3a1' }} />
+          style={{ left: box.left - pad, top: box.top - pad, width: box.width + pad * 2, height: box.height + pad * 2, boxShadow: '0 0 0 9999px rgba(18,26,46,0.62)', outline: '3px solid #d5f544', borderRadius: 14 }} />
       ) : <div className="fixed inset-0 bg-ink/60" />}
       <div className="fixed inset-0" onClick={close} />
-      <div className="fixed border border-line bg-white p-4 shadow-lift transition-all duration-300" style={{ ...tip, width: W }}>
-        <div className="absolute inset-x-0 top-0 h-1" style={{ background: 'var(--brand-grad)' }} />
+      <div className="card-strong fixed p-4 transition-all duration-300" style={{ ...tip, width: W }}>
+        <Mascot pose={i === 0 ? 'wave' : last ? 'run' : 'point'} size={58} className="absolute -top-12 right-3" />
         <div className="flex items-center justify-between">
           <div className="font-mono text-[11px] font-bold text-ink-muted">{i + 1} / {steps.length}</div>
           <button onClick={close} className="text-xs text-ink-muted hover:text-ink">略過</button>
@@ -107,7 +108,7 @@ export default function Tour() {
         <div className="mt-1 text-base font-black">{s.title}</div>
         <p className="mt-0.5 text-sm text-ink-soft">{s.body}</p>
         <div className="mt-3 flex items-center justify-between">
-          <div className="flex gap-1">{steps.map((_, k) => <span key={k} className="h-1.5 w-3" style={{ background: k === i ? 'var(--brand-grad)' : 'rgba(18,26,46,0.12)' }} />)}</div>
+          <div className="flex gap-1">{steps.map((_, k) => <span key={k} className={`h-1.5 rounded-full ${k === i ? 'w-5 bg-brand-500' : 'w-1.5 bg-ink/15'}`} />)}</div>
           <div className="flex gap-2">
             {i > 0 && <button onClick={() => setI(i - 1)} className="btn-outline px-3 py-1 text-sm">上一步</button>}
             <button onClick={() => (last ? close() : setI(i + 1))} className="btn-primary px-3 py-1 text-sm">{last ? '開始使用' : '下一步'}</button>

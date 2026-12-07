@@ -5,6 +5,7 @@
 //   管理員：Google 登入（白名單），只能進 /admin 管理學生帳號
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Mascot, Wordmark } from './brand'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { IDLE_LOGOUT_MS, currentUser, idleFor, setCloudUser, touch } from '@/lib/accounts'
@@ -131,10 +132,8 @@ function StudentLogin({ error, admin }: { error?: string; admin: boolean }) {
   return (
     <div className="mx-auto mt-6 max-w-sm space-y-4 px-4">
       <div className="text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/icon-192.png" alt="" className="mx-auto h-16 w-16 leaf" />
-        <div className="kicker mt-3">Self-study · K書中心</div>
-        <h1 className="text-[28px] font-semibold">自習練功房</h1>
+        <Mascot pose="wave" size={104} className="mx-auto" />
+        <h1 className="mt-2 flex justify-center"><Wordmark size={30} /></h1>
         <p className="text-sm text-ink-soft">{admin ? '館方管理後台' : '用館方發的帳號登入'}</p>
       </div>
       {!admin && (

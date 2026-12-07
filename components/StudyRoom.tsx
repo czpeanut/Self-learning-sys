@@ -13,7 +13,7 @@ const ROWS = [
   { y: 112, s: 0.86, x0: 58, x1: 302 },
   { y: 156, s: 1, x0: 36, x1: 324 },
 ]
-const SUBJECT_COLOR: Record<string, string> = { 數學: '#3b4fff', 英語: '#f0326a', 英文: '#f0326a', 國文: '#ff6a3d', 理化: '#12b482', 自然: '#12b482', 生物: '#12b482', 地球科學: '#12b482', 社會: '#7b5cff', 歷史: '#7b5cff', 地理: '#7b5cff', 公民: '#7b5cff' }
+const SUBJECT_COLOR: Record<string, string> = { 數學: '#3155ff', 英語: '#ff7a3d', 英文: '#ff7a3d', 國文: '#e0463a', 理化: '#9bb81a', 自然: '#9bb81a', 生物: '#9bb81a', 地球科學: '#9bb81a', 社會: '#7b5cff', 歷史: '#7b5cff', 地理: '#7b5cff', 公民: '#7b5cff' }
 const colorOf = (s: string) => SUBJECT_COLOR[s] ?? '#56648a'
 
 export default function StudyRoom({ people, online }: { people: Person[]; online: boolean }) {
@@ -38,17 +38,17 @@ export default function StudyRoom({ people, online }: { people: Person[]; online
           <div className="font-head text-3xl font-black tabular-nums leading-none">{n}</div>
           <div className="w-16">
             <div className="text-[10px] text-ink-muted">{fill >= 1 ? '客滿' : fill >= 0.5 ? '熱鬧' : fill > 0 ? '有人' : '空'}</div>
-            <div className="h-1.5 bg-ink/10"><div className="h-full" style={{ width: `${Math.max(fill, 0.04) * 100}%`, background: 'var(--brand-grad)', transition: 'width .6s' }} /></div>
+            <div className="h-2 overflow-hidden rounded-full bg-ink/10"><div className="h-full rounded-full bg-brand-500" style={{ width: `${Math.max(fill, 0.04) * 100}%`, transition: 'width .6s' }} /></div>
           </div>
         </div>
       </div>
 
       <svg viewBox="0 0 360 196" className="mt-2 block w-full" role="img" aria-label={`讀書室現在 ${n} 人`}>
         <defs>
-          <linearGradient id="sr-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1c2440" /><stop offset="1" stopColor="#2c3655" /></linearGradient>
-          <linearGradient id="sr-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a4566" /><stop offset="1" stopColor="#56648a" /></linearGradient>
+          <linearGradient id="sr-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#17201f" /><stop offset="1" stopColor="#263231" /></linearGradient>
+          <linearGradient id="sr-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#33403f" /><stop offset="1" stopColor="#4a5756" /></linearGradient>
           <radialGradient id="sr-lamp"><stop offset="0" stopColor="#fff3b0" stopOpacity=".85" /><stop offset="1" stopColor="#fff3b0" stopOpacity="0" /></radialGradient>
-          <linearGradient id="sr-brand" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#d4ff3a" /><stop offset=".5" stopColor="#5fe3a1" /><stop offset="1" stopColor="#38bdf8" /></linearGradient>
+          <linearGradient id="sr-brand" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#d5f544" /><stop offset="1" stopColor="#d5f544" /></linearGradient>
         </defs>
         {/* 牆、窗、地板 */}
         <rect width="360" height="196" fill="url(#sr-wall)" />

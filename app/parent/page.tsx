@@ -77,15 +77,14 @@ function ParentView() {
 
       <div className="no-print"><InstallApp variant="card" /></div>
 
-      {/* 頁首：深藍漸層區塊＋黃綠光暈與稜角裝飾 */}
-      <div className="cut-lg relative overflow-hidden px-5 py-5 text-white shadow-lift print:bg-none print:text-ink print:shadow-none"
-        style={{ background: 'radial-gradient(300px 220px at 90% 0%, rgba(95,227,161,0.45), transparent 70%), linear-gradient(150deg, #24305a 0%, #0e1424 100%)' }}>
-        <div className="no-print"><HeroDecor tone="212,245,60" /></div>
+      {/* 頁首：電光藍區塊＋斜紋 */}
+      <div className="card-strong relative overflow-hidden !bg-brand-500 px-5 py-5 text-white print:!bg-white print:text-ink print:shadow-none">
+        <div className="no-print"><HeroDecor /></div>
         <div className="relative flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="font-mono text-[11px] font-bold tracking-wider text-white/60">家長日報 · {date}</div>
             <h1 className="text-2xl font-black">{r.studentName || '孩子'}的學習日報</h1>
-            {day && !day.checkOutAt && date === today() && <span className="mt-1 inline-flex items-center gap-1.5 bg-[#7df2c4]/20 px-2.5 py-1 text-xs font-bold text-[#7df2c4] leaf-sm"><span className="h-1.5 w-1.5 rotate-45 bg-[#7df2c4]" />在館中</span>}
+            {day && !day.checkOutAt && date === today() && <span className="mt-1 inline-flex items-center gap-1.5 rounded-md bg-lime px-2.5 py-1 text-xs font-bold text-ink"><span className="h-1.5 w-1.5 rounded-full bg-ink" />在館中</span>}
           </div>
           <div className="no-print flex flex-wrap items-center gap-2">
             <select value={date} onChange={e => { setDate(e.target.value); router.replace(`/parent?date=${e.target.value}`) }}

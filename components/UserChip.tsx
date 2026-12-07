@@ -26,19 +26,23 @@ export default function UserChip({ compact = false }: { compact?: boolean }) {
   const onClick = () => { if (confirm(`${name}，要登出嗎？`)) doLogout() }
   const title = cloud ? `${name} · ${SYNC[sync].title}；點一下登出` : `${name} · 點一下登出`
   if (compact) {
-    // 平板／桌機左側直欄：姓名第一個字的頭像，同步狀態用小圓點
+    // 平板／桌機左側導覽底部：頭像（姓名第一個字）＋姓名，同步狀態用小圓點
     return (
       <button onClick={onClick} title={title} aria-label={title}
-        className="t-violet tile relative h-10 w-10 text-sm font-bold">
-        <span>{name.slice(0, 1)}</span>
-        {cloud && <span className={`absolute right-1 top-1 h-2 w-2 rounded-full ${sync === 'offline' ? 'bg-amber-300' : sync === 'syncing' ? 'bg-sky-200' : 'bg-lime-300'}`} />}
+        className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm font-bold hover:bg-ink/[.04]">
+        <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand-100 text-brand-600">
+          {name.slice(0, 1)}
+          {cloud && <span className={`absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white ${sync === 'offline' ? 'bg-amber-400' : sync === 'syncing' ? 'bg-sky-400' : 'bg-lime'}`} />}
+        </span>
+        <span className="min-w-0 truncate">{name}</span>
       </button>
     )
   }
   return (
     <button onClick={onClick} title={title}
-      className="shrink-0 leaf-sm px-2.5 py-1.5 text-sm text-ink-soft hover:bg-ink/5">
-      {cloud && <span className="mr-1" aria-label={SYNC[sync].title}>{SYNC[sync].icon}</span>}👤 {name}
+      className="flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-1 text-sm font-bold hover:bg-ink/5">
+      <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink bg-brand-100 text-xs text-brand-600">{name.slice(0, 1)}</span>
+      {name}{cloud && <span aria-label={SYNC[sync].title} className="text-xs">{SYNC[sync].icon}</span>}
     </button>
   )
 }

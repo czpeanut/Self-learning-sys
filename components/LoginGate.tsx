@@ -4,6 +4,7 @@
 // 有設定 Supabase → 雲端帳號（components/CloudGate.tsx）；沒設定 → 這台裝置上的帳號（姓名＋4 位數密碼）。
 
 import { useCallback, useEffect, useState } from 'react'
+import { Mascot, Wordmark } from './brand'
 import { type Account, type CurrentUser, currentUser, expireIfIdle, listAccounts, login, logout, touch } from '@/lib/accounts'
 import { CLOUD } from '@/lib/auth-shared'
 import CloudGate from './CloudGate'
@@ -66,11 +67,9 @@ function LoginScreen({ onDone }: { onDone: () => void }) {
   return (
     <div className="mx-auto mt-6 max-w-sm space-y-4">
       <div className="text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/icon-192.png" alt="" className="mx-auto h-16 w-16 leaf" />
-        <div className="kicker mt-3">Self-study · K書中心</div>
-        <h1 className="text-[28px] font-semibold">自習練功房</h1>
-        <p className="text-sm text-ink-soft">登入後，你的練習紀錄、段考準備度都會記下來</p>
+        <Mascot pose="wave" size={104} className="mx-auto" />
+        <h1 className="mt-2 flex justify-center"><Wordmark size={30} /></h1>
+        <p className="text-sm text-ink-soft">每一次的學習，都在靠近想成為的自己</p>
       </div>
       <div className="frame card space-y-4 p-5">
         <div className="flex leaf-sm bg-black/5 p-0.5 text-sm">

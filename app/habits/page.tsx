@@ -164,11 +164,10 @@ function TempoChart({ p }: { p: LearningProfile }) {
 function PersonaCard({ r }: { r: PersonaResult }) {
   return (
     <section className="space-y-3">
-      <div className={`t-${r.color} cut-lg relative overflow-hidden p-5 text-white`} style={{ background: 'var(--tile)' }}>
+      <div className={`t-${r.color} card-strong relative overflow-hidden p-5`} style={{ background: 'var(--tile)' }}>
         <HeroDecor />
         <div className="relative flex items-center gap-4">
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center bg-white/25 font-head text-4xl font-black"
-            style={{ clipPath: 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)' }}>{r.emblem}</div>
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-[3px] border-ink bg-white text-4xl font-black text-ink">{r.emblem}</div>
           <div className="min-w-0">
             <div className="font-mono text-xs font-bold tracking-widest opacity-90">我的學習類型 · {r.en.toUpperCase()}</div>
             <div className="font-head text-3xl font-black">{r.name}</div>
@@ -177,7 +176,7 @@ function PersonaCard({ r }: { r: PersonaResult }) {
         </div>
         <div className="relative mt-4 flex gap-1.5">
           {r.axes.map(a => (
-            <div key={a.label} className="flex-1 bg-white/20 px-2 py-1.5 text-center">
+            <div key={a.label} className="flex-1 rounded-lg border-2 border-ink bg-white px-2 py-1.5 text-center text-ink">
               <div className="font-head text-xl font-black leading-none">{a.pick}</div>
               <div className="mt-0.5 text-[10px] opacity-90">{a.label}</div>
             </div>

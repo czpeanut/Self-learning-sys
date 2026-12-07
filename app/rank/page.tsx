@@ -10,7 +10,7 @@ import { type Board, BOARDS, type RankRow, buildRanking } from '@/lib/leaderboar
 import { getActivity, getProfile, getStudyDays, today } from '@/lib/storage'
 import { authFetch } from '@/lib/supabase'
 
-const MEDAL = ['t-yellow', 't-slate', 't-orange']
+const MEDAL = ['t-lime', 't-blue', 't-orange']
 
 export default function RankPage() {
   const [board, setBoard] = useState<Board>('answered')
@@ -46,7 +46,7 @@ export default function RankPage() {
           <div className="mt-3 flex gap-1.5">
             {BOARDS.map(b => (
               <button key={b.id} onClick={() => setBoard(b.id)} aria-pressed={board === b.id}
-                className={`px-3 py-1.5 text-sm ${board === b.id ? 'cut-sm bg-ink font-bold text-white' : 'bg-white/70 text-ink'}`}>{b.label}</button>
+                className={`rounded-lg border-2 px-3 py-1.5 text-sm ${board === b.id ? 'border-ink bg-brand-500 font-bold text-white shadow-hard-sm' : 'border-line bg-white text-ink'}`}>{b.label}</button>
             ))}
           </div>
         </div>
@@ -64,7 +64,7 @@ export default function RankPage() {
               return (
                 <div key={r.id} className="flex flex-col items-center">
                   <div className={`mb-1 max-w-full truncate text-sm ${r.me ? 'font-black text-brand-700' : 'font-bold'}`}>{r.me ? `${r.name}（我）` : r.name}</div>
-                  <div className={`${MEDAL[k]} cut relative flex w-full flex-col items-center justify-start pt-2 text-white`} style={{ background: 'var(--tile)', height: h }}>
+                  <div className={`${MEDAL[k]} relative flex w-full flex-col items-center justify-start rounded-t-xl border-2 border-b-0 border-ink pt-2`} style={{ background: 'var(--tile)', height: h }}>
                     <div className="font-head text-3xl font-black leading-none">{r.rank}</div>
                     <div className="mt-1 font-head text-lg font-bold tabular-nums">{r[board]}<span className="text-xs"> {unit}</span></div>
                   </div>

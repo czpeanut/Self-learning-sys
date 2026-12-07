@@ -20,12 +20,12 @@ import { DEFAULT_SETTINGS, type ExamTarget, type KPMastery, type KPRef } from '@
 const GRADE: Record<string, number> = { 七年級: 7, 八年級: 8, 九年級: 9 }
 const BOOKS = Object.keys(BOOK_NAME)
 
-// 狀態顏色：已熟練綠、練習中黃、需要複習橘、未練習灰
+// 狀態顏色（平塗）：已熟練電光藍、練習中螢光綠、需要複習活力橙、未練習灰
 const ST: Record<TypeStatus, { bar: string; chip: string }> = {
-  mastered: { bar: 'linear-gradient(90deg, #7df2c4, #12b482)', chip: 'border-[#12b482]/30 bg-[#e9faf2] text-[#086b4a]' },
-  learning: { bar: 'linear-gradient(90deg, #ffe27d, #ffa41f)', chip: 'border-[#ffa41f]/40 bg-[#fff7e6] text-[#9a5b00]' },
-  stale: { bar: 'linear-gradient(90deg, #ffc06b, #ff6a3d)', chip: 'border-[#ff6a3d]/30 bg-[#fff1e8] text-[#c2410c]' },
-  untouched: { bar: 'rgba(18,26,46,0.08)', chip: 'border-dashed border-ink/15 bg-white text-ink-muted' },
+  mastered: { bar: '#3155ff', chip: 'border-brand-500/40 bg-brand-50 text-brand-700' },
+  learning: { bar: '#d5f544', chip: 'border-lime-deep/50 bg-lime-soft text-ink' },
+  stale: { bar: '#ff7a3d', chip: 'border-tangerine/40 bg-tangerine-soft text-[#b4471a]' },
+  untouched: { bar: 'rgba(23,32,31,0.08)', chip: 'border-dashed border-ink/15 bg-white text-ink-muted' },
 }
 const ORDER: TypeStatus[] = ['mastered', 'stale', 'learning', 'untouched']
 
@@ -46,8 +46,7 @@ export default function PracticeStatus() {
           const on = s === subject
           return (
             <button key={s} onClick={() => setSubject(s)} aria-pressed={on}
-              className={`chip shrink-0 py-1 ${on ? 'border-transparent font-bold text-ink' : 'bg-white text-ink-soft hover:border-ink/20'}`}
-              style={on ? { background: 'var(--brand-grad)' } : undefined}>{s}</button>
+              className={`chip shrink-0 !rounded-lg px-3 py-1.5 text-[13px] ${on ? 'border-ink bg-brand-500 font-bold text-white' : 'bg-white text-ink-soft hover:border-ink/30'}`}>{s}</button>
           )
         })}
       </div>
@@ -146,7 +145,7 @@ function BankStatus({ subject }: { subject: string }) {
                             </span>
                             <span className="w-12 shrink-0 text-right font-head text-xs tabular-nums text-ink-muted">{x.correct}/{x.attempts}</span>
                             {x.poolN > 0 && x.status !== 'mastered'
-                              ? <button onClick={() => start([x], `題型：${x.name}`)} className="t-blue leaf-sm shrink-0 px-2.5 py-1 text-xs font-bold text-white" style={{ background: 'var(--tile)' }}>練</button>
+                              ? <button onClick={() => start([x], `題型：${x.name}`)} className="btn-primary shrink-0 !px-2.5 !py-1 !text-xs">練</button>
                               : <span className="w-[34px] shrink-0" />}
                           </li>
                         ))}

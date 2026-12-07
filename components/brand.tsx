@@ -1,14 +1,78 @@
-// 「霓虹方塊」視覺的共用元件：標誌、圖示、漸層功能入口、放射刻度環、六角徽章、主色區塊裝飾
+// 「自習有方向」視覺的共用元件：標誌、字標、導航圖形、導航拍檔（吉祥物）、斜紋、圖示、功能入口、刻度環、徽章
 
 import Link from 'next/link'
 
-/** 標誌：一角尖漸層方塊＋「練」 */
+export const BRAND = '自習有方向'
+
+/** 標誌：導航拍檔的頭（藍色圓角三角＋兩隻眼睛），放在螢光綠圓角方塊上 */
 export function BrandMark({ size = 32 }: { size?: number }) {
   return (
-    <span aria-hidden className="inline-flex shrink-0 items-center justify-center font-black text-ink"
-      style={{ width: size, height: size, fontSize: size * 0.48, background: 'var(--brand-grad)', clipPath: `polygon(0 0, ${size * 0.72}px 0, ${size}px ${size * 0.28}px, ${size}px ${size}px, 0 ${size}px)` }}>
-      練
+    <span aria-hidden className="inline-flex shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-lime" style={{ width: size, height: size }}>
+      <svg width={size * 0.72} height={size * 0.72} viewBox="0 0 40 40">
+        <path d="M9 5.5c0-3 3.2-4.8 5.8-3.3l20 11.6c2.6 1.5 2.6 5.3 0 6.8l-20 11.6C12.2 33.7 9 31.8 9 28.8z" fill="#3155ff" stroke="#17201f" strokeWidth={2.4} strokeLinejoin="round" />
+        <rect x="15" y="12" width="3" height="7.5" rx="1.5" fill="#fff" /><rect x="21" y="12" width="3" height="7.5" rx="1.5" fill="#fff" />
+      </svg>
     </span>
+  )
+}
+
+/** 導航圖形 ●—◎：從現在的位置，連結下一步的學習目標 */
+export function NavNode({ size = 56, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size * 0.5} viewBox="0 0 60 30" aria-hidden className={`shrink-0 ${className}`}>
+      <circle cx="7" cy="22" r="5" fill="#3155ff" />
+      <path d="M12 22 C 22 22, 26 14, 36 14" fill="none" stroke="#17201f" strokeWidth={3} strokeLinecap="round" />
+      <circle cx="46" cy="14" r="10" fill="#fff" stroke="#17201f" strokeWidth={3.4} />
+      <circle cx="46" cy="14" r="4.6" fill="#3155ff" />
+    </svg>
+  )
+}
+
+/** 字標：「自習」墨黑＋「有方向」電光藍＋導航圖形，下面一行 AI STUDY NAVIGATOR */
+export function Wordmark({ size = 22, sub = true }: { size?: number; sub?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span className="flex flex-col">
+        <span className="font-black leading-none tracking-tight" style={{ fontSize: size }}>自習<span className="text-brand-500">有方向</span></span>
+        {sub && <span className="mt-1 font-head font-bold uppercase leading-none tracking-[0.08em] text-ink-soft" style={{ fontSize: Math.max(7, size * 0.3) }}>AI Study Navigator</span>}
+      </span>
+      <NavNode size={size * 1.5} />
+    </span>
+  )
+}
+
+/** 藍橙綠三條斜紋（運動節奏） */
+export function Stripes({ h = 18, className = '' }: { h?: number; className?: string }) {
+  return <span aria-hidden className={`stripes ${className}`} style={{ height: h }}><i /><i /><i /></span>
+}
+
+export type MascotPose = 'run' | 'point' | 'look' | 'tablet' | 'wave'
+
+/** 導航拍檔：藍色圓角三角＋白色眼睛＋墨黑手腳；定位（look）／指路（point）／回饋（tablet）／出發（run）／打招呼（wave） */
+export function Mascot({ pose = 'wave', size = 120, className = '' }: { pose?: MascotPose; size?: number; className?: string }) {
+  const limb = { fill: 'none', stroke: '#17201f', strokeWidth: 5.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+  const arms: Record<MascotPose, React.ReactNode> = {
+    run: <><path d="M34 62 L20 70 L14 60" {...limb} /><path d="M84 52 L98 44 L104 50" {...limb} /></>,
+    point: <><path d="M34 62 L24 74" {...limb} /><path d="M84 48 L104 34" {...limb} /><path d="M102 30 l8 -5" {...limb} strokeWidth={4} /></>,
+    look: <><path d="M34 46 L30 30 L52 26" {...limb} /><path d="M80 60 L92 72" {...limb} /></>,
+    tablet: <><path d="M34 62 L42 76" {...limb} /><path d="M80 60 L88 74" {...limb} /></>,
+    wave: <><path d="M34 62 L22 74" {...limb} /><path d="M84 50 L100 36 L102 24" {...limb} /></>,
+  }
+  const legs = pose === 'run'
+    ? <><path d="M46 92 L38 106 L26 108" {...limb} /><path d="M66 92 L80 102 L84 116" {...limb} /></>
+    : <><path d="M48 94 L46 114 L36 116" {...limb} /><path d="M66 94 L68 114 L78 116" {...limb} /></>
+  return (
+    <svg width={size} height={size} viewBox="0 0 120 124" aria-hidden className={`shrink-0 ${className}`}>
+      <ellipse cx="58" cy="117" rx="34" ry="5" fill="#d5f544" />
+      {legs}
+      <path d="M30 18c0-8 8.6-12.8 15.6-8.8l50 29c7 4 7 14 0 18l-50 29C38.6 89.2 30 84.4 30 76.4z" fill="#3155ff" />
+      <rect x="47" y="38" width="6" height="15" rx="3" fill="#fff" /><rect x="59" y="38" width="6" height="15" rx="3" fill="#fff" />
+      {arms[pose]}
+      {pose === 'tablet' && <rect x="60" y="56" width="34" height="26" rx="4" fill="#6b7372" stroke="#17201f" strokeWidth={4} transform="rotate(-12 77 69)" />}
+      {pose === 'look' && <path d="M104 20c-6 0-10 4.4-10 9.6 0 7 10 16.4 10 16.4s10-9.4 10-16.4c0-5.2-4-9.6-10-9.6z" fill="#d5f544" stroke="#17201f" strokeWidth={2.5} />}
+      {(pose === 'run' || pose === 'point') && <><path d="M106 60 l10 -2 M104 68 l9 3" stroke="#ff7a3d" strokeWidth={4} strokeLinecap="round" /></>}
+      {pose === 'tablet' && <path d="M14 30 l-6 -5 M20 22 l-3 -8 M100 26 l5 -7 M108 34 l8 -3" stroke="#ff7a3d" strokeWidth={4} strokeLinecap="round" />}
+    </svg>
   )
 }
 
@@ -49,7 +113,7 @@ export function Icon({ name, size = 22, stroke = 2 }: { name: IconName; size?: n
 
 export type TileColor = 'blue' | 'orange' | 'pink' | 'violet' | 'green' | 'yellow' | 'sky' | 'slate' | 'lime'
 
-/** 漸層圖示方塊 */
+/** 圖示方塊（平塗色塊＋墨黑描邊） */
 export function Tile({ color, icon, size = 52, iconSize }: { color: TileColor; icon: IconName; size?: number; iconSize?: number }) {
   return <span className={`tile t-${color}`} style={{ width: size, height: size }}><Icon name={icon} size={iconSize ?? Math.round(size * 0.48)} /></span>
 }
@@ -63,14 +127,7 @@ export function Entry({ href, color, icon, label, size = 52 }: { href: string; c
   )
 }
 
-const lerp = (a: string, b: string, t: number) => {
-  const p = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))
-  const x = p(a), y = p(b)
-  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`
-}
-const brandAt = (t: number) => t < 0.5 ? lerp('#c6ea2a', '#3fd08d', t * 2) : lerp('#3fd08d', '#2f9cff', (t - 0.5) * 2)
-
-/** 放射刻度環：完成的刻度依序走品牌漸層；total 超過 40 時按比例畫 40 格 */
+/** 放射刻度環：完成的刻度是電光藍；total 超過 40 時按比例畫 40 格 */
 export function Gauge({ value, total, size = 84, children }: { value: number; total: number; size?: number; children?: React.ReactNode }) {
   const n = Math.max(1, Math.min(40, total))
   const done = total > 0 ? Math.min(n, Math.round((value / total) * n)) : 0
@@ -80,7 +137,7 @@ export function Gauge({ value, total, size = 84, children }: { value: number; to
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
         {Array.from({ length: n }, (_, i) => (
           <line key={i} x1={c} y1={c - r2} x2={c} y2={c - r1} strokeWidth={size * 0.05} strokeLinecap="round"
-            stroke={i < done ? brandAt(i / Math.max(1, done - 1)) : '#e3e7f0'} transform={`rotate(${(i * 360) / n} ${c} ${c})`} />
+            stroke={i < done ? '#3155ff' : '#e6e1d4'} transform={`rotate(${(i * 360) / n} ${c} ${c})`} />
         ))}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
@@ -88,25 +145,22 @@ export function Gauge({ value, total, size = 84, children }: { value: number; to
   )
 }
 
-/** 六角徽章（段考倒數天數） */
+/** 圓形徽章（段考倒數天數）：白底墨黑描邊 */
 export function HexBadge({ value, sub, size = 58 }: { value: React.ReactNode; sub: string; size?: number }) {
   return (
-    <div className="flex shrink-0 flex-col items-center justify-center bg-white/25 text-white"
-      style={{ width: size, height: size * 1.08, clipPath: 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)' }}>
-      <div className="font-head font-bold leading-none" style={{ fontSize: size * 0.42 }}>{value}</div>
-      <div className="font-mono text-[9px] font-bold">{sub}</div>
+    <div className="flex shrink-0 flex-col items-center justify-center rounded-full border-[3px] border-ink bg-white text-ink"
+      style={{ width: size, height: size }}>
+      <div className="font-head font-black leading-none" style={{ fontSize: size * 0.4 }}>{value}</div>
+      <div className="font-head text-[9px] font-black">{sub}</div>
     </div>
   )
 }
 
-/** 主色區塊的裝飾：旋轉方塊、斜紋條、點陣 */
-export function HeroDecor({ tone = '255,255,255' }: { tone?: string }) {
+/** 頁首裝飾：右上角藍橙綠斜紋 */
+export function HeroDecor() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0">
-      <div className="absolute -right-9 -top-12 h-44 w-44 rotate-45" style={{ background: `linear-gradient(135deg, rgba(${tone},0.32), rgba(${tone},0.04))` }} />
-      <div className="absolute right-[38%] -top-16 hidden h-52 w-52 rotate-45 md:block" style={{ background: `linear-gradient(135deg, rgba(${tone},0.20), transparent)` }} />
-      <div className="absolute -left-5 bottom-2 h-9 w-44 -rotate-[8deg]" style={{ background: `repeating-linear-gradient(90deg, rgba(${tone},0.22) 0 6px, transparent 6px 14px)` }} />
-      <div className="absolute bottom-10 right-6 h-9 w-16" style={{ backgroundImage: `radial-gradient(rgba(${tone},0.5) 1.5px, transparent 1.6px)`, backgroundSize: '10px 10px' }} />
+    <div aria-hidden className="pointer-events-none absolute right-2 top-3 hidden sm:block">
+      <Stripes h={14} />
     </div>
   )
 }

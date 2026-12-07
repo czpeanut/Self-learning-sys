@@ -1,131 +1,140 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Rubik:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /*
-  視覺「霓虹方塊」（設計稿 G 淺色版）：
-  - 版面與漸層參照市售學習 App：主色漸層區塊、彩色漸層功能入口、白色圓角卡片、浮起的底部導航
-  - 稜角來自計分板風格：一律方框（不用圓角），實心色塊右上角斜切（.cut），卡片右上角一個漸層三角角標；菱形主按鈕、六角徽章、放射刻度環
-  - 品牌漸層：黃綠 → 薄荷 → 天藍（--brand-grad）；放在白底上當文字時用深一階的 --text-grad／brand-500
+  視覺「自習有方向」（品牌提案 B · AI STUDY NAVIGATOR）
+  - 色彩：暖白 #F7F4EB 背景、墨黑 #17201F 文字、電光藍 #3155FF 重點行動、螢光綠 #D5F544 強調標記、活力橙 #FF7A3D 輔助強調、清爽藍 #DCE9FF 輔助背景
+  - 鮮明撞色：一律平塗，不用漸層（--brand-grad 等舊變數保留名稱，但現在都是單色）
+  - 主元件（主要按鈕、NEXT STEP 卡、選取中的方塊）＝墨黑描邊＋往下的硬陰影；一般卡片＝白底細邊圓角
+  - 導航圖形 ●—◎（<NavNode>）、導航拍檔（藍色三角吉祥物 <Mascot>）、藍橙綠三條斜紋（<Stripes>）
 */
 :root {
-  --accent: #0e9f6e;
-  --accent-50: #e9faf2;
-  --accent-700: #086b4a;
-  --line: #e4e8f0;
-  --line-strong: #cfd5e1;
-  --brand-grad: linear-gradient(120deg, #d4f53c 0%, #5fe3a1 48%, #3db4ff 100%);
-  --text-grad: linear-gradient(120deg, #12b482, #2f86ff);
-  --exam-grad: linear-gradient(110deg, #ff8a3d 0%, #f0326a 100%);
+  --accent: #3155ff;
+  --accent-50: #eef2ff;
+  --accent-700: #1a33b8;
+  --ink: #17201f;
+  --blue: #3155ff;
+  --lime: #d5f544;
+  --orange: #ff7a3d;
+  --sky: #dce9ff;
+  --line: #e6e1d4;
+  --line-strong: #cfc8b6;
+  /* 舊名保留（很多畫面用 style={{ background: 'var(--brand-grad)' }}）：現在是螢光綠平塗 */
+  --brand-grad: #d5f544;
+  --text-grad: #3155ff;
+  --exam-grad: #3155ff;
 
-  --viz-series-1: #3b5bfd;   /* 本次 / 主要資料 */
-  --viz-series-2: #ff8a3d;   /* 第二組資料（ERP 練習人數） */
-  --viz-baseline: #b8bfcc;   /* 練習前 / 對照 */
-  --viz-good: #12b482;
-  --viz-mid: #f5a623;
-  --viz-bad: #f0326a;
-  --viz-grid: #e4e8f0;
-  --rail: 0px;              /* 左側直欄寬度（Nav.tsx 的 w-[92px]） */
+  --viz-series-1: #3155ff;   /* 本次 / 主要資料 */
+  --viz-series-2: #ff7a3d;   /* 第二組資料（ERP 練習人數） */
+  --viz-baseline: #c9c3b3;   /* 練習前 / 對照 */
+  --viz-good: #3155ff;
+  --viz-mid: #b9d42a;
+  --viz-bad: #ff7a3d;
+  --viz-grid: #e6e1d4;
+  --rail: 0px;              /* 左側導覽寬度（Nav.tsx 的 w-[208px]） */
 }
-@media (min-width: 768px) { :root { --rail: 92px; } }
+@media (min-width: 768px) { :root { --rail: 208px; } }
 
 body {
   @apply bg-paper font-sans text-ink antialiased;
-  /* 兩團淡光：右上天藍、左下黃綠 */
-  background-image:
-    radial-gradient(640px 420px at 100% 0%, rgba(61, 180, 255, 0.12), transparent 70%),
-    radial-gradient(560px 480px at 0% 100%, rgba(212, 245, 60, 0.14), transparent 70%);
-  background-repeat: no-repeat;
   overflow-x: clip;
 }
 
-h1, h2, h3 { @apply font-head; letter-spacing: -0.01em; }
+h1, h2, h3 { @apply font-sans font-black; letter-spacing: -0.01em; }
 
 @layer components {
-  /* 方框（舊名 leaf 保留，現在一律直角） */
-  .leaf, .leaf-sm, .leaf-lg { border-radius: 0; }
-  /* 切角：實心色塊右上角斜切（有邊框的方框不用，切掉會斷線） */
-  .cut-sm { clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%); }
-  .cut { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
-  .cut-lg { clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
+  /* 舊名：leaf／cut 系列現在都是圓角（不再切角） */
+  .leaf-sm, .cut-sm { border-radius: 8px; }
+  .leaf, .cut { border-radius: 12px; }
+  .leaf-lg, .cut-lg { border-radius: 16px; }
 
-  /* 卡片：方框＋右上角漸層三角角標 */
-  .card { @apply relative border border-line bg-white shadow-card; }
-  .btn { @apply inline-flex items-center justify-center gap-1.5 border px-4 py-2 text-[15px] font-bold transition active:scale-[.985] disabled:cursor-not-allowed disabled:opacity-40; }
-  .btn-primary { @apply btn border-transparent text-ink hover:brightness-105; background: var(--brand-grad); clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%); }
+  /* 卡片：白底、細邊、圓角 */
+  .card { @apply relative rounded-xl border border-line bg-white shadow-card; }
+  /* 重點卡（NEXT STEP、選取中）：墨黑描邊＋硬陰影 */
+  .card-strong, .frame { @apply relative rounded-xl border-2 border-ink bg-white; box-shadow: 0 4px 0 var(--ink); }
+
+  .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-lg border-2 px-4 py-2 text-[15px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40; }
+  .btn:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .btn-primary { @apply btn border-ink bg-brand-500 text-white hover:bg-brand-600; box-shadow: 0 3px 0 var(--ink); }
+  .btn-outline { @apply btn border-ink bg-white text-ink hover:bg-paper; box-shadow: 0 3px 0 var(--ink); }
+  .btn-lime { @apply btn border-ink bg-lime text-ink hover:brightness-95; box-shadow: 0 3px 0 var(--ink); }
   .btn-ghost { @apply btn border-transparent bg-ink/[.06] text-ink hover:bg-ink/10; }
-  .btn-outline { @apply btn border-line-strong bg-white text-ink hover:bg-ink/[.04]; }
-  .chip { @apply inline-flex items-center border border-ink/10 px-2 py-0.5 text-xs font-medium; }
-  .label { @apply text-xs font-medium text-ink-soft; }
+  .chip { @apply inline-flex items-center rounded-md border border-ink/10 px-2 py-0.5 text-xs font-medium; }
+  .label { @apply text-xs font-bold text-ink-soft; }
 
-  /* 小標（例：TODAY'S TASKS） */
-  .kicker { @apply font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-brand-600; }
+  /* NEXT STEP 標籤：螢光綠箭頭形（大）／藍底白字（小） */
+  .next-tag { @apply inline-flex items-center gap-1 bg-lime py-1 pl-3 pr-5 font-head text-sm font-black uppercase tracking-wide text-ink; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%); }
+  .next-tag-sm { @apply inline-flex items-center gap-1 rounded bg-brand-500 px-2 py-0.5 font-head text-xs font-bold uppercase tracking-wide text-white; }
+
+  /* 小標（例：PROGRESS） */
+  .kicker { @apply font-head text-[11px] font-black uppercase tracking-[0.12em] text-brand-500; }
   .mono { @apply font-mono text-[11px]; }
 
-  /* 品牌漸層文字（大數字用） */
-  .grad-text { background: var(--text-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  /* 大數字的強調色（舊名 grad-text） */
+  .grad-text { color: var(--blue); }
 
   /* 情境列 */
-  .ctx { @apply flex flex-wrap items-center gap-x-3 gap-y-1 border border-line bg-white/90 px-4 py-2 text-xs text-ink-soft shadow-card; }
+  .ctx { @apply flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-line bg-white px-4 py-2 text-xs text-ink-soft; }
   .ctx .sep { @apply text-ink/20; }
 
-  /* 統計格：一張張白卡、大數字＋小標 */
+  /* 統計格：白卡、大數字＋小標 */
   .stat-grid { @apply grid grid-cols-2 gap-3 sm:grid-cols-4; }
-  .stat { @apply relative border border-line bg-white px-4 py-3.5 shadow-card; }
-  .stat .num { @apply font-head text-[32px] font-bold leading-none tabular-nums; }
+  .stat { @apply relative rounded-xl border border-line bg-white px-4 py-3.5; }
+  .stat .num { @apply font-head text-[32px] font-extrabold leading-none tabular-nums; }
   .stat .num small { @apply ml-0.5 text-lg font-medium text-ink-muted; }
   .stat .cap { @apply mt-1.5 text-xs text-ink-muted; }
 
   /* 資料矩陣（表格） */
   .matrix { @apply w-full border-collapse text-sm; }
-  .matrix th { @apply whitespace-nowrap border-b border-line px-3 py-2 text-left text-xs font-medium text-ink-muted; }
+  .matrix th { @apply whitespace-nowrap border-b border-line px-3 py-2 text-left text-xs font-bold text-ink-muted; }
   .matrix td { @apply border-b border-line px-3 py-2.5 align-middle; }
-  .matrix tbody tr:hover { @apply bg-ink/[.02]; }
+  .matrix tbody tr:hover { @apply bg-paper; }
   .matrix tbody tr.is-top { @apply bg-brand-50/70; }
 
   /* 區段標題 */
   .sect { @apply mb-2; }
-  .sect h2 { @apply text-[20px] font-bold leading-tight; }
+  .sect h2 { @apply text-[20px] font-black leading-tight; }
 
-  /* 列表列：hover 時左側漸層色條 */
+  /* 列表列：hover 時左側藍色條 */
   .rowlink { @apply flex items-center gap-3 border-t border-line px-4 py-2.5 transition-[background,box-shadow]; box-shadow: inset 3px 0 0 transparent; }
-  .rowlink:hover { @apply bg-ink/[.025]; box-shadow: inset 3px 0 0 var(--accent); }
+  .rowlink:hover { @apply bg-paper; box-shadow: inset 3px 0 0 var(--accent); }
 
   /* 掌握度分段條（待加強／進步中／已掌握） */
-  .segbar { @apply flex h-2 gap-0.5; }
-  .segbar > .bad { background: linear-gradient(90deg, #ff8db5, #f0326a); }
-  .segbar > .mid { background: linear-gradient(90deg, #ffe27d, #ffa41f); }
-  .segbar > .good { background: linear-gradient(90deg, #7df2c4, #12b482); }
-  .segbar > .none { background: rgba(18, 26, 46, 0.08); }
+  .segbar { @apply flex h-2 gap-0.5 overflow-hidden rounded-full; }
+  .segbar > .bad { background: var(--orange); }
+  .segbar > .mid { background: var(--lime); }
+  .segbar > .good { background: var(--blue); }
+  .segbar > .none { background: rgba(23, 32, 31, 0.08); }
 
-  /* 漸層圖示方塊（功能入口）：t-blue／t-orange… 決定顏色 */
-  .tile { @apply relative flex shrink-0 items-center justify-center overflow-hidden text-white; background: var(--tile); clip-path: polygon(0 0, calc(100% - 24%) 0, 100% 24%, 100% 100%, 0 100%); }
-  .tile::after { content: ''; position: absolute; right: -24%; bottom: -24%; width: 62%; height: 62%; transform: rotate(45deg); background: rgba(255, 255, 255, 0.18); }
+  /* 圖示方塊（功能入口）：平塗色塊＋墨黑描邊＋硬陰影，t-blue／t-lime… 決定顏色 */
+  .tile { @apply relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-ink; background: var(--tile); color: var(--tile-ink, #fff); box-shadow: 0 3px 0 var(--ink); }
   .tile > * { position: relative; z-index: 1; }
 
-  /* 主色區塊（頁首）：品牌漸層＋斜邊，裝飾形狀由 <HeroDecor> 畫 */
-  /* 左右延伸到內容區全寬（滿版色帶）；平板／桌機扣掉左側直欄（--rail） */
-  .hero-band { position: absolute; top: 0; left: calc(50% - 50vw + var(--rail) / 2); right: calc(50% - 50vw + var(--rail) / 2); overflow: hidden; background: var(--brand-grad); clip-path: polygon(0 0, 100% 0, 100% 72%, 0 100%); }
+  /* 頁首區塊（舊名 hero-band）：不再是滿版色帶，改成右上角藍橙綠斜紋 */
+  .hero-band { position: absolute; top: 0; right: 0; left: 0; overflow: hidden; pointer-events: none; }
 }
 
-/* ── 漸層方塊的顏色：放在 @layer 外，類別名稱由程式組出（`t-${color}`）也不會被 Tailwind 清掉 ── */
-.t-blue { --tile: linear-gradient(135deg, #7a95ff, #3b4fff); --glow: rgba(59, 79, 255, 0.5); }
-.t-orange { --tile: linear-gradient(135deg, #ffc06b, #ff6a3d); --glow: rgba(255, 106, 61, 0.45); }
-.t-pink { --tile: linear-gradient(135deg, #ff8db5, #f0326a); --glow: rgba(240, 50, 106, 0.45); }
-.t-violet { --tile: linear-gradient(135deg, #c2a8ff, #7b5cff); --glow: rgba(123, 92, 255, 0.5); }
-.t-green { --tile: linear-gradient(135deg, #7df2c4, #12b482); --glow: rgba(18, 180, 130, 0.45); }
-.t-yellow { --tile: linear-gradient(135deg, #ffe27d, #ffa41f); --glow: rgba(255, 164, 31, 0.45); color: #3a2600; }
-.t-sky { --tile: linear-gradient(135deg, #8bd8ff, #2f86ff); --glow: rgba(47, 134, 255, 0.45); }
-.t-slate { --tile: linear-gradient(135deg, #56648a, #2c3655); --glow: rgba(44, 54, 85, 0.4); }
-.t-lime { --tile: linear-gradient(135deg, #e4ff6b, #9be22d); --glow: rgba(155, 226, 45, 0.45); color: #16210a; }
+/* ── 方塊顏色：放在 @layer 外，類別名稱由程式組出（`t-${color}`）也不會被 Tailwind 清掉；一律平塗 ── */
+.t-blue { --tile: #3155ff; --tile-ink: #fff; }
+.t-orange { --tile: #ff7a3d; --tile-ink: #17201f; }
+.t-pink { --tile: #ff7a3d; --tile-ink: #17201f; }
+.t-violet { --tile: #dce9ff; --tile-ink: #3155ff; }
+.t-green { --tile: #d5f544; --tile-ink: #17201f; }
+.t-yellow { --tile: #d5f544; --tile-ink: #17201f; }
+.t-sky { --tile: #dce9ff; --tile-ink: #3155ff; }
+.t-slate { --tile: #17201f; --tile-ink: #d5f544; }
+.t-lime { --tile: #d5f544; --tile-ink: #17201f; }
+.t-blue, .t-orange, .t-pink, .t-violet, .t-green, .t-yellow, .t-sky, .t-slate, .t-lime { color: var(--tile-ink); }
 
-/* ── 卡片角標：右上角漸層三角 ── */
-.card::before, .stat::before { content: ''; position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; background: var(--brand-grad); clip-path: polygon(0 0, 100% 0, 100% 100%); pointer-events: none; z-index: 1; }
-
-/* ── 重點卡片：漸層外框（取代舊版的 L 形角框） ── */
-.frame { border: 2px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--brand-grad) border-box !important; box-shadow: 0 14px 30px -18px rgba(18, 180, 130, 0.6); }
+/* 藍橙綠三條斜紋（運動節奏） */
+.stripes { display: inline-flex; gap: 6px; }
+.stripes > i { display: block; width: 34px; height: 100%; transform: skewX(-28deg); }
+.stripes > i:nth-child(1) { background: var(--blue); }
+.stripes > i:nth-child(2) { background: var(--orange); }
+.stripes > i:nth-child(3) { background: var(--lime); }
 
 /* ── 動態：頁面進場、子元素依序上滑、長條由左展開 ── */
 @keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -147,7 +156,7 @@ main { animation: pageIn 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
   .no-print { display: none !important; }
   body { background: white; }
   .card { box-shadow: none; break-inside: avoid; }
-  .frame { box-shadow: none; }
+  .frame, .card-strong, .btn-primary, .btn-outline, .tile { box-shadow: none; }
 }
 
 /* ── K書讀書室（components/StudyRoom.tsx） ── */

@@ -32,8 +32,8 @@ export function MasteryBadge({ score, showScore = true }: { score: number | unde
 export function ProgressBar({ value, max = 1, className = '' }: { value: number; max?: number; className?: string }) {
   const pct = Math.max(0, Math.min(100, (value / (max || 1)) * 100))
   return (
-    <div className={`leaf-sm h-2 w-full overflow-hidden bg-ink/[.07] ${className}`}>
-      <div className="sweep leaf-sm h-full transition-all" style={{ width: `${pct}%`, background: 'var(--brand-grad)' }} />
+    <div className={`h-2 w-full overflow-hidden rounded-full bg-ink/[.08] ${className}`}>
+      <div className="sweep h-full rounded-full bg-brand-500 transition-all" style={{ width: `${pct}%` }} />
     </div>
   )
 }

@@ -1,10 +1,10 @@
-# CLAUDE.md — 自習練功房
+# CLAUDE.md — 自習有方向（舊名：自習練功房）
 
 國中生自習系統（部署於**無人化**智慧 K書中心，館內沒有老師，學生卡住時由 AI 講解）：選範圍 → 自適應多波練習 → 學習報告；另有到館簽到／番茄鐘（`/study`）、家長日報（`/parent`，邏輯在 `lib/daily-report.ts`）。規劃文件在 `docs/PLAN.md`，先讀它。
 
 ## 重點
 - 技術棧：Next.js 14 App Router + TypeScript + Tailwind（與 student-app 一致）
-- 視覺「霓虹方塊」（設計稿 G 淺色版）：市售學習 App 的版面與漸層（主色漸層區塊 `.hero-band`＋`HeroDecor`、彩色漸層功能入口 `.tile t-<顏色>`、白色卡片、浮起的手機底部導航＋菱形「開始自習」主鈕），加上計分板的稜角——**一律方框、不用圓角**（Tailwind 圓角類別都是 0，只留 rounded-full 給圓點），實心色塊右上角斜切 `.cut`／`.cut-sm`／`.cut-lg`（有邊框的方框不要切，會斷線），`.card`／`.stat` 右上角有漸層三角角標（`.leaf*` 是舊名，現在也是直角）。品牌漸層 `--brand-grad`（黃綠→薄荷→天藍），白底上的文字用 `brand-500`／`.grad-text`。平板／桌機是左側直欄（`--rail` 92px），手機是頂部身分列＋底部導航，由 `components/Shell.tsx` 決定（作答中、後台不顯示）。共用元件在 `components/brand.tsx`（`BrandMark`、`Icon`、`Tile`、`Entry`、`Gauge` 放射刻度環、`HexBadge`）。`.t-*` 顏色類別放在 `@layer` 外，因為類別名稱是程式組出來的；樣式集中在 `app/globals.css`，不要從 student-app 複製 `industry.css`
+- 視覺「自習有方向」（品牌提案 B · AI STUDY NAVIGATOR，2026-12 取代「霓虹方塊」）：暖白 `paper` #F7F4EB 背景、墨黑 `ink` #17201F 文字、電光藍 `brand-500` #3155FF 重點行動、螢光綠 `lime` #D5F544 強調標記（導覽作用中、NEXT STEP）、活力橙 `tangerine` #FF7A3D 輔助強調、清爽藍 `brand-100` #DCE9FF 輔助背景。**一律平塗、不用漸層**（`--brand-grad` 等舊變數保留名稱，現在是單色）。一般卡片 `.card` 白底細邊圓角；主元件（`.btn-primary`／`.btn-outline`／`.btn-lime`、`.card-strong`＝舊 `.frame`、`.tile`）用墨黑 2px 描邊＋往下的硬陰影。`.leaf*`／`.cut*` 是舊名，現在都是圓角。共用元件在 `components/brand.tsx`：`Wordmark`（自習＋藍字有方向＋導航圖形）、`NavNode`（●—◎ 導航圖形）、`Mascot`（導航拍檔：藍色圓角三角吉祥物，pose＝run／point／look／tablet／wave）、`Stripes`（藍橙綠斜紋）、`BrandMark`、`Icon`、`Tile`、`Entry`、`Gauge`、`HexBadge`（圓形徽章）。平板／桌機是左側導覽（`--rail` 208px，圖示＋文字，作用中螢光綠底），手機是頂部身分列＋底部導航（中間是導航拍檔造型的開始自習鈕），由 `components/Shell.tsx` 決定（作答中、後台不顯示）。`.t-*` 顏色類別放在 `@layer` 外（類別名稱是程式組出來的），文字色由 `--tile-ink` 決定，不要再加 `text-white`；樣式集中在 `app/globals.css`，不要從 student-app 複製 `industry.css`。首頁頁首是「今天，從這裡開始」＋導航拍檔，接著 NEXT STEP 卡（今日任務第一件）
 - 介面文字要短：標題＋必要數字即可，不要加解釋性長句（例：「這題是段考原題，沒有附詳解…」「答案經 AI 交叉驗證」這類都不要）
 - **學習進度**（`/progress`）：題型進度 `/progress`、段考 `/exam`、今日 `/today`、歷程 `/progress/history`、學習類型 `/habits` 合成一區，共用 `components/ProgressTabs.tsx` 分頁；首頁只放一張學習進度卡（段考準備度＋本週題數＋熟練知識點＋學習類型）。不要再在導覽或首頁把這幾項拆開
 - **首頁**：初次進站導覽 `components/Tour.tsx`（目標用 `data-tour` 標記，每個帳號看一次，首頁底部與「更多」可重看）；安裝 App 一律放最後（首頁最底、手機身分列與直欄都在帳號之後）

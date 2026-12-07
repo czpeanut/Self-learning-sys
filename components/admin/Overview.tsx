@@ -27,10 +27,9 @@ export default function Overview({ d }: { d: OverviewData }) {
           { n: u.practicedToday, cap: '今天有練習', sub: '人', color: 'violet', icon: 'chart' },
           { n: u.active7, cap: '近 7 天活躍', sub: `近 30 天 ${u.active30} 人（到館或練習）`, color: 'pink', icon: 'pulse' },
         ] as const).map(x => (
-          <div key={x.cap} className={`t-${x.color} cut-lg relative overflow-hidden p-4 ${x.color === 'lime' ? 'text-ink' : 'text-white'}`}
+          <div key={x.cap} className={`t-${x.color} card-strong relative overflow-hidden p-4`}
             style={{ background: 'var(--tile)' }}>
-            <div aria-hidden className="absolute -bottom-10 -right-6 h-28 w-28 rotate-45 bg-white/15" />
-            <div className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center bg-white/25 leaf-sm"><Icon name={x.icon} size={19} /></div>
+            <div className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink"><Icon name={x.icon} size={19} /></div>
             <div className="relative text-[13px] font-bold opacity-90">{x.cap}</div>
             <div className="relative font-head text-[40px] font-bold leading-tight tabular-nums">{x.n}</div>
             <div className="relative text-xs opacity-90">{x.sub}</div>

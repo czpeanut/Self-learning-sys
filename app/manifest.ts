@@ -4,16 +4,16 @@ import type { MetadataRoute } from 'next'
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: '自習練功房',
-    short_name: '練功房',
+    name: '自習有方向',
+    short_name: '有方向',
     description: '國中生自主學習：選範圍 → 自適應多波練習 → 學習報告；K書模式、問 AI、家長日報',
     lang: 'zh-TW',
     start_url: '/',
     scope: '/',
     display: 'standalone',
     orientation: 'any',
-    background_color: '#f4f6fb',
-    theme_color: '#0e9f6e',
+    background_color: '#f7f4eb',
+    theme_color: '#3155ff',
     categories: ['education'],
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
